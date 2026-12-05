@@ -135,6 +135,19 @@ The [Finance-broski sample](https://github.com/Finance-broski/pit-data-sample/tr
 
 The replay compares the existing horizon-specific model, the same model fitted with chart inputs, and an equal-weight blend on identical stock calls. It chooses among those variants by balanced accuracy on earlier settled outcomes, then reports the locked choice's accuracy, class recall, coverage, and probability tiers alongside all matched alternatives. Monthly fits use outcomes settled before the fit month. The original 20- and 63-session windows and ±2% and ±5% Hold bands apply. This command runs a historical research comparison. Use new prospective outcomes to establish live performance.
 
+### Give Hold its own forecast and measure breakout events
+
+```sh
+python scripts/replay_hold_accuracy.py adjusted-closes.csv --source Finance-broski-2bfc036 --through 2026-06-10 --output .private/signal-validation/hold-close
+python scripts/replay_hold_accuracy.py adjusted-ohlcv.csv --source "Reviewed research panel" --through 2026-12-03 --breakouts --output .private/signal-validation/hold-ohlcv
+```
+
+The Hold specialist starts with the mass inside the original Hold band under a zero-drift Normal distribution. The standard deviation is trailing 20-session daily volatility scaled by the square root of the holding horizon. A date-weighted logistic correction learns from earlier settled stock, market and volatility observations. The remaining probability keeps the incumbent's relative Buy and Sell odds. The replay publishes results for the incumbent, the specialist's maximum-probability decision, and a Hold threshold chosen on development dates to improve balanced accuracy while preserving overall development accuracy.
+
+The decision policy then tests an issuance threshold for each action on development forecasts. Every threshold needs 30 scored calls over six decision windows and over 90% correct both per call and with equal weight per window. Actions without a supported threshold abstain. The final report shows issued precision, coverage, and the lower bound across non-overlapping windows. The historical target requires the 20% coverage floor and a lower bound above 90%. A prospective paper trial requires future confirmations.
+
+The breakout replay checks actual daily issue dates for a first confirmed retest within five sessions of a break beyond the prior 20-session range by 0.25 ATR. The breakout candle needs at least 1.5 times preceding median volume and prior ATR in the lower quartile of its preceding range. The event report gives results with an equal-weight sample market alignment filter, matched momentum comparisons, and counts from the first non-overlapping entry-to-exit windows. For candle archives, put adjusted open, high, low and close on the same price basis, retain observed volume, and leave unavailable candles empty. A stock with missing candle fields cannot generate a full-candle event.
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.

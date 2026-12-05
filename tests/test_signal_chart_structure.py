@@ -78,3 +78,20 @@ def test_retest_and_rejection_fire_only_on_first_confirmation(direction):
     high[32:], low[32:] = [99.8, 99.6], [99.1, 99.0]
     assert state(33) == (0, -direction)
     assert state(34) == (0, 0)
+
+
+def test_compression_and_volume_must_exist_on_the_breakout_candle():
+    prices = np.array([*([100.0] * 80), 102.0, 101.5, 100.1])
+    high = prices.copy()
+    low = prices.copy()
+    low[-1] = 100.0
+    scale = np.ones(len(prices))
+    scale[-4] = .5
+    volume = np.full(len(prices), 100.0)
+    volume[-3] = 150
+    assert _break_state(prices, high, low, scale, volume) == (1, 0)
+
+    volume[-3], volume[-1] = 100, 300
+    assert _break_state(prices, high, low, scale, volume) == (0, 0)
+    volume[-3], scale[-4] = 150, 2
+    assert _break_state(prices, high, low, scale, volume) == (0, 0)

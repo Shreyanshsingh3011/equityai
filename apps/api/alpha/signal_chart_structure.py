@@ -14,7 +14,7 @@ def _positive_columns(bars, fields):
     return values if np.isfinite(values).all() and (values > 0).all() else None
 
 
-def _break_state(prices, highs, lows, scale):
+def _break_state(prices, highs, lows, scale, volumes=None):
     """Measure confirmed retests and rejected breaks against their original level."""
     for i in range(len(prices) - 2, len(prices) - 7, -1):
         upper = max(highs[i - 20:i])
@@ -24,6 +24,14 @@ def _break_state(prices, highs, lows, scale):
         direction -= int(prices[i] < lower - break_distance and prices[i - 1] >= lower)
         if not direction:
             continue
+        if volumes is not None:
+            observed = volumes[i - 20:i + 1]
+            if not np.isfinite(observed).all() or (observed < 0).any():
+                continue
+            typical = np.median(observed[:-1])
+            compression = np.quantile(scale[i - 64:i - 1], .25)
+            if typical <= 0 or observed[-1] < 1.5 * typical or scale[i - 1] > compression:
+                continue
         level = upper if direction == 1 else lower
         recent = direction * (prices[i + 1:] - level)
         tolerance = .25 * scale[i - 1]
@@ -88,6 +96,8 @@ def chart_structure_inputs(history, sessions, signal_index):
             atr[:13] = atr[13]
             atr = np.maximum(atr, .001)
             retest, failure = _break_state(prices, high, low, atr)
+            volumes = np.array([bar.get("volume", np.nan) for bar in bars], dtype=float)
+            qualified, _ = _break_state(prices, high, low, atr, volumes)
             features.update({
                 "gap": (open_[-1] - prices[-2]) / atr[-2],
                 "close_location": 2 * (prices[-1] - low[-1]) / (high[-1] - low[-1]) - 1
@@ -95,6 +105,7 @@ def chart_structure_inputs(history, sessions, signal_index):
                 "atr_compression": np.log(atr[-2] / np.median(atr[-66:-1])),
                 "range_retest": retest,
                 "range_failure": failure,
+                "qualified_retest": qualified,
             })
 
     # Use earlier observations as the volume reference, excluding the signal bar.
@@ -110,8 +121,29 @@ def chart_structure_inputs(history, sessions, signal_index):
             excess = (delivery - base) / base
             features["delivery_change"] = excess[-1]
             features["signed_delivery_pressure_10"] = np.mean(excess[-10:] * np.sign(changes[-10:]))
-    sparse = {"close_retest", "close_failure", "range_retest", "range_failure"}
+    sparse = {"close_retest", "close_failure", "range_retest", "range_failure", "qualified_retest"}
     return {
         ("pattern_" if key in sparse else "") + PREFIX + key: float(np.clip(value, -8, 8))
         for key, value in features.items()
     }
+
+
+def breakout_candidates(history, sessions):
+    """Find possible retest dates without recalculating charts for every session."""
+    candidates = set()
+    for index in range(HISTORY - 6, len(sessions) - 1):
+        bar = history.get(sessions[index], {})
+        price = bar.get("close")
+        volume = bar.get("volume")
+        if price is None or volume is None:
+            continue
+        previous = [history.get(day, {}) for day in sessions[index - 20:index]]
+        high = [item.get("high") for item in previous]
+        low = [item.get("low") for item in previous]
+        prior_volume = [item.get("volume") for item in previous]
+        if None in high or None in low or None in prior_volume:
+            continue
+        usual = np.median(prior_volume)
+        if usual > 0 and volume >= 1.5 * usual and (price > max(high) or price < min(low)):
+            candidates.update(range(max(HISTORY - 1, index + 1), min(index + 6, len(sessions))))
+    return sorted(candidates)
