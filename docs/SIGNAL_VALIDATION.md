@@ -183,6 +183,22 @@ The market CSV uses `symbol,date,adjusted_close`. The replay compares a five-yea
 
 The historical runs used 4,711 Nifty 50 closes from September 2007 to December 2026 from [this pinned archive](https://huggingface.co/datasets/vishnun0027/nifty50/commit/8ad0c0fd8f2847812be969817b295883631dbd94). The long fit left 63-session accuracy unchanged at 44.55% on the recent full-candle stock panel and reduced it from 36.51% to 36.08% on the early panel. The 20-session results ranged from 41.93% to 41.87% on the early panel to 41.66% to 42.54% on the recent close-only panel. None of the three runs issued a call with the existing 90% confidence target. The experiment remains offline.
 
+### Combine broad daily metrics with Price Zones
+
+```sh
+python -m pip install scikit-learn==1.8.0
+python scripts/replay_price_zone_signals.py adjusted-ohlcv.csv --source "Reviewed NSE price panel" \
+  --indices adjusted-index-closes.csv --vix india-vix.csv \
+  --filings as-reported-earnings.csv --verified-filings docs/verified-earnings-pilot.csv \
+  --through 2026-12-03 --output .private/signal-validation/price-zone-signals
+```
+
+The broad model uses every registry formula supported by the dated price fields, the established stock and market measurements, chart-pattern and range features, and submitted index, implied-volatility and as-reported earnings history. Sector exposures use trailing return associations. Price Zones add the strongest bullish and bearish zones, distance and width relative to price, displacement, age, retests, invalidations, liquidity levels, wick sweeps and peer breadth. Stock-level zone fields require valid historical candles. Breadth counts each ready peer by its strongest zone and uses the information available at the forecast date, even when that peer has no later exit price.
+
+The replay compares the previous Hold specialist, the existing staggered boosted model, the expanded metrics, the same model with Price Zones, and an equal blend of the Hold specialist and the zone model. A month trains on earlier settled returns from the previous four years. Five-session training dates share weight within each holding block. Every comparison uses the same forecast dates, entry and exit prices, and Hold bands of ±2% at 20 sessions and ±5% at 63 sessions. Selection requires an accuracy and Sell recall improvement in development. Evaluation reports all variants, per-class precision and recall, Brier score, momentum and always Buy, and issued-call coverage.
+
+A close-only file runs the broad comparison without candle or volume fields. Optional indices use `symbol,date,adjusted_close` and include `NIFTY_50`. India VIX uses `date,index_close`. Fundamentals require an original announcement date strictly before the forecast session. The report records matched input coverage and file hashes. The paper publication policy remains separate from this replay.
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.
