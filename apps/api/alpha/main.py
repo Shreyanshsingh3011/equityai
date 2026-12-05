@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 
 from . import store
 from .chart_patterns import PATTERN_HISTORY, scan_chart
+from .order_blocks import VERSION as ORDER_BLOCK_VERSION, analyze_order_blocks, liquidity_board
 from .store import (
     User,
     Session,
@@ -507,6 +508,21 @@ def health():
     }
 
 
+@app.get("/api/v1/market/order-blocks")
+def market_order_blocks(as_of: str | None = None):
+    cutoff = cutoff_date(as_of)
+    state = market_state()
+    return {
+        **liquidity_board(state["version"], cutoff),
+        "cutoff": cutoff,
+        "source": state["version"],
+        "source_mode": state["mode"],
+        "data_status": state["status"],
+        "frequency": "daily",
+        "method": ORDER_BLOCK_VERSION,
+    }
+
+
 @app.get("/api/v1/market/overview")
 def market_overview():
     import numpy as np
@@ -614,6 +630,11 @@ def ohlcv(
         "data_status": state["status"],
         "source": state["version"],
         "chart_patterns": {"status": pattern_status, "tags": tags or [], "source_mode": state["mode"]},
+        "order_blocks": {
+            **analyze_order_blocks(d.bars),
+            "method": ORDER_BLOCK_VERSION,
+            "source_mode": state["mode"],
+        },
         "calendar": (
             "synthetic weekdays; not exchange calendar"
             if state["mode"] == "demo"
