@@ -125,6 +125,80 @@ python scripts/replay_market_accuracy.py .private/signal-validation/real-replay/
 
 This measures the price-based research candidate on real historical outcomes. Measuring the full live Buy/Sell/Hold experience requires replayable historical company disclosures or archived original calls and independently reviewed prices.
 
+### Test price structure and participation
+
+```sh
+python scripts/replay_market_accuracy.py ../pit-data-sample/sample_data/prices_sample.csv --source Finance-broski-2bfc036 --through 2026-06-10 --chart-structure-from 2025-01-01 --output .private/signal-validation/chart-structure
+```
+
+The [Finance-broski sample](https://github.com/Finance-broski/pit-data-sample/tree/2bfc0364ebc0f1323bb3fff19174535aac3cc4c2) provides total-return closes and delivery percentages under CC BY 4.0. For archives with observation timestamps, include participation observations only when they were available by the after-close forecast deadline. The replay uses a consecutive exchange-session window for chart features. It measures the slope of log prices, directional efficiency, the distance to prior range boundaries, compression, and confirmed or rejected retests. An archive can supply `deliv_pct` on a 0–100 scale and adjusted OHLCV for additional features. The sample has no OHLCV. Optional inputs stay missing until supported by the archive.
+
+The replay compares the existing horizon-specific model, the same model fitted with chart inputs, and an equal-weight blend on identical stock calls. It chooses among those variants by balanced accuracy on earlier settled outcomes, then reports the locked choice's accuracy, class recall, coverage, and probability tiers alongside all matched alternatives. Monthly fits use outcomes settled before the fit month. The original 20- and 63-session windows and ±2% and ±5% Hold bands apply. This command runs a historical research comparison. Use new prospective outcomes to establish live performance.
+
+### Give Hold its own forecast and measure breakout events
+
+```sh
+python scripts/replay_hold_accuracy.py adjusted-closes.csv --source Finance-broski-2bfc036 --through 2026-06-10 --output .private/signal-validation/hold-close
+python scripts/replay_hold_accuracy.py adjusted-ohlcv.csv --source "Reviewed research panel" --through 2026-12-03 --breakouts --output .private/signal-validation/hold-ohlcv
+```
+
+The Hold specialist starts with the mass inside the original Hold band under a zero-drift Normal distribution. The standard deviation is trailing 20-session daily volatility scaled by the square root of the holding horizon. A date-weighted logistic correction learns from earlier settled stock, market and volatility observations. The remaining probability keeps the incumbent's relative Buy and Sell odds. The replay publishes results for the incumbent, the specialist's maximum-probability decision, and a Hold threshold chosen on development dates to improve balanced accuracy while preserving overall development accuracy.
+
+The decision policy then tests an issuance threshold for each action on development forecasts. Every threshold needs 30 scored calls over six decision windows and over 90% correct both per call and with equal weight per window. Actions without a supported threshold abstain. The final report shows issued precision, coverage, and the lower bound across non-overlapping windows. The historical target requires the 20% coverage floor and a lower bound above 90%. A prospective paper trial requires future confirmations.
+
+The breakout replay checks actual daily issue dates for a first confirmed retest within five sessions of a break beyond the prior 20-session range by 0.25 ATR. The breakout candle needs at least 1.5 times preceding median volume and prior ATR in the lower quartile of its preceding range. The event report gives results with an equal-weight sample market alignment filter, matched momentum comparisons, and counts from the first non-overlapping entry-to-exit windows. For candle archives, put adjusted open, high, low and close on the same price basis, retain observed volume, and leave unavailable candles empty. A stock with missing candle fields cannot generate a full-candle event.
+
+### Compare market, sector and stock direction
+
+```sh
+python scripts/replay_sector_direction.py adjusted-ohlcv.csv nse-index-closes.csv --source "Reviewed stock research panel" --index-source "Reviewed NSE price indices" --through 2026-12-03 --output .private/signal-validation/sector-direction
+```
+
+The index CSV uses `symbol,date,adjusted_close`. Supply `NIFTY_50` or pass an explicit market symbol and include the sector indices to compare. The replay estimates each stock's market exposure over its latest 126 sessions, removes the market component from each candidate sector index, and chooses the strongest positive residual association observed in both trailing halves. This is an estimated exposure, so the replay can use it without relying on a current constituent list. The same cutoff applies to the market, sector and stock observations. The candidate Hold model combines current systematic variance with longer-window residual variance before estimating mass inside the original Hold band.
+
+At each monthly cutoff the direction models fit only previously settled returns outside the Hold band. The market-only comparison uses its broader matched sample. The sector comparison fits every candidate on the same subset with usable sector evidence. Its variants add sector direction, stock residual direction, and a factor-based Hold estimate. The equal-side-weight challengers test whether reducing the training imbalance helps Sell, and the sector comparison includes a fixed equal blend with the incumbent. Scores from the reweighted fits require empirical evaluation before they can be interpreted as confidence.
+
+Selection requires both higher three-class accuracy and higher Sell recall on development windows. The later historical report includes matched coverage, recall and precision by action, and the issuance policy's coverage against the 20% floor. It preserves the same Hold bands, holding windows and next-session adjusted close entry used in the previous replay.
+
+### Compare boosted models on sparse and staggered training dates
+
+```sh
+python -m pip install scikit-learn==1.8.0
+python scripts/replay_boosted_signals.py adjusted-ohlcv.csv --source "Reviewed stock research panel" --through 2026-12-03 --vix-csv india-vix.csv --output .private/signal-validation/boosted-signals
+```
+
+This offline replay fits shallow boosted trees on the existing non-overlapping schedule and on a five-session staggered schedule. Each holding-length block carries equal weight and each monthly fit uses outcomes that settled before that month. Test dates, price labels and the prior HOLD specialist are shared across the comparisons. A separate equal-side direction model trains on settled moves and keeps the HOLD specialist's probability for staying inside the band. The report also includes a fixed equal blend of the staggered three-class model and the HOLD specialist.
+
+The optional India VIX CSV contains `date,index_close`. That comparison adds the close, five-session change, and implied-to-realized volatility measurements to the same staggered tree fit. Features use exact observed session closes. Missing measurements remain missing. The India VIX input reflects option-implied volatility and is evaluated as an input to the model. The development selection still requires improvement in both three-class accuracy and Sell recall. The report includes a later matched historical comparison and issued-signal coverage. [NSE India VIX methodology](https://www.nseindia.com/static/products-services/indices-indiavix-index)
+
+### Replay direction with longer Nifty history
+
+```sh
+python scripts/replay_market_transfer.py adjusted-ohlcv.csv nifty50-market-input.csv \
+  --source "Reviewed stock research panel" --market-source "Pinned Nifty 50 history" \
+  --through 2026-12-03 --output .private/signal-validation/market-transfer
+```
+
+The market CSV uses `symbol,date,adjusted_close`. The replay compares a five-year index fit with all available prior index history and a bearish-only adjustment. Fits use Nifty observations staggered by five sessions, balance their holding-period blocks, and require settlement before each monthly training cutoff. An equity's trailing market exposure limits the adjustment to Buy versus Sell odds. The incumbent Hold probability, label bands, and evaluation dates stay fixed.
+
+The historical runs used 4,711 Nifty 50 closes from September 2007 to December 2026 from [this pinned archive](https://huggingface.co/datasets/vishnun0027/nifty50/commit/8ad0c0fd8f2847812be969817b295883631dbd94). The long fit left 63-session accuracy unchanged at 44.55% on the recent full-candle stock panel and reduced it from 36.51% to 36.08% on the early panel. The 20-session results ranged from 41.93% to 41.87% on the early panel to 41.66% to 42.54% on the recent close-only panel. None of the three runs issued a call with the existing 90% confidence target. The experiment remains offline.
+
+### Combine broad daily metrics with Price Zones
+
+```sh
+python -m pip install scikit-learn==1.8.0
+python scripts/replay_price_zone_signals.py adjusted-ohlcv.csv --source "Reviewed NSE price panel" \
+  --indices adjusted-index-closes.csv --vix india-vix.csv \
+  --filings as-reported-earnings.csv --verified-filings docs/verified-earnings-pilot.csv \
+  --through 2026-12-03 --output .private/signal-validation/price-zone-signals
+```
+
+The broad model uses every registry formula supported by the dated price fields, the established stock and market measurements, chart-pattern and range features, and submitted index, implied-volatility and as-reported earnings history. Sector exposures use trailing return associations. Price Zones add the strongest bullish and bearish zones, distance and width relative to price, displacement, age, retests, invalidations, liquidity levels, wick sweeps and peer breadth. Stock-level zone fields require valid historical candles. Breadth counts each ready peer by its strongest zone and uses the information available at the forecast date, even when that peer has no later exit price.
+
+The replay compares the previous Hold specialist, the existing staggered boosted model, the expanded metrics, the same model with Price Zones, and an equal blend of the Hold specialist and the zone model. A month trains on earlier settled returns from the previous four years. Five-session training dates share weight within each holding block. Every comparison uses the same forecast dates, entry and exit prices, and Hold bands of ±2% at 20 sessions and ±5% at 63 sessions. Selection requires an accuracy and Sell recall improvement in development. Evaluation reports all variants, per-class precision and recall, Brier score, momentum and always Buy, and issued-call coverage.
+
+A close-only file runs the broad comparison without candle or volume fields. Optional indices use `symbol,date,adjusted_close` and include `NIFTY_50`. India VIX uses `date,index_close`. Fundamentals require an original announcement date strictly before the forecast session. The report records matched input coverage and file hashes. The paper publication policy remains separate from this replay.
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.

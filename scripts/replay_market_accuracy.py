@@ -15,7 +15,7 @@ from statistics import fmean
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "apps/api"))
+sys.path[:0] = [str(ROOT), str(ROOT / "apps/api")]
 
 from alpha.chart_patterns import pattern_inputs
 from alpha.data import Dataset
@@ -27,6 +27,7 @@ from alpha.signal_outcomes import ACTION_BY_VIEW, HOLD_BAND_PCT, action_accuracy
 from alpha.signal_parameter_model import MIN_SCORE_MARGIN, ParameterCall, walk_forward_parameters
 from alpha.signal_parameters import market_inputs, stock_inputs
 from alpha.signal_probabilities import summarize as summarize_probabilities, walk_forward_probabilities
+from scripts.replay_chart_structure import chart_input_observer, replay_chart_structure
 
 
 HORIZONS = {"swing": 20, "long_term": 63}
@@ -58,6 +59,11 @@ def load_prices(path, first, last):
             if any(not isfinite(value) or (value < 0 if name == "volume" else value <= 0)
                    for name, value in fields.items()):
                 raise ValueError(f"Invalid price fields for {symbol} on {day}")
+            if delivery := (row.get("deliv_pct") or "").strip():
+                share = float(delivery)
+                if not 0 <= share <= 100:
+                    raise ValueError(f"Invalid delivery percentage for {symbol} on {day}")
+                fields["delivery_pct"] = share
             histories[symbol][day] = {"date": day.isoformat(), "close": price, **fields}
     return dict(histories)
 
@@ -200,13 +206,21 @@ def replay_regime_tree(train, test, details, band, sessions):
 
 
 def replay(histories, source, start, holdout, horizon, session_counts, *, decision_policy_only=False, filings=None,
-           probability_only=False, regime_tree_only=False, breadth=None, earnings_events=False):
+           probability_only=False, regime_tree_only=False, breadth=None, earnings_events=False,
+           chart_evaluation_from=None):
+    charts = {}
+    observer = chart_input_observer(histories, session_counts, charts) if chart_evaluation_from else None
     train, test, details, skips, metrics = resolve_period(
         histories, source, start, holdout, horizon, session_counts, filings=filings, breadth=breadth,
-        earnings_events=earnings_events,
+        earnings_events=earnings_events, observe_inputs=observer, include_chart_patterns=observer is None,
     )
     band = HOLD_BAND_PCT[horizon]
     rows = list(details.values())
+    if chart_evaluation_from:
+        result = replay_chart_structure(
+            train, test, details, charts, horizon, HORIZONS[horizon], band, chart_evaluation_from,
+        )
+        return {"horizon_sessions": HORIZONS[horizon], "chart_structure": result, "exclusions": dict(skips)}, rows
 
     def observe_probability(call, forecasts):
         row = details[id(call)]
@@ -323,6 +337,10 @@ def main():
     experiment.add_argument("--probability-only", action="store_true", help="Compare probability forecasts and confidence coverage")
     experiment.add_argument("--regime-tree-only", action="store_true", help="Replay the shallow market-regime tree")
     experiment.add_argument("--market-breadth", type=Path, help="Test the incremental value of exchange-wide market breadth")
+    experiment.add_argument(
+        "--chart-structure-from", type=date.fromisoformat, metavar="FINAL_DATE",
+        help="Test incremental daily chart measurements with a final evaluation starting on FINAL_DATE",
+    )
     parser.add_argument("--verified-filings", type=Path, help="Overlay an issuer-source filing manifest on the archive")
     parser.add_argument("--earnings-events", action="store_true", help="Compare filing plus price reaction against filings alone")
     args = parser.parse_args()
@@ -332,6 +350,8 @@ def main():
     counts = Counter(day for series in histories.values() for day in series)
     if not counts or not min(counts) < args.train_from < args.holdout_from < max(counts):
         parser.error("The prices must span warm-up, training and holdout dates")
+    if args.chart_structure_from and not args.holdout_from < args.chart_structure_from < max(counts):
+        parser.error("The chart evaluation date must follow the holdout start and precede the last price")
     with args.prices.open("rb") as source_file:
         checksum = hashlib.file_digest(source_file, "sha256").hexdigest()
     filings = read_earnings(args.earnings_filings, verified=args.verified_filings) if args.earnings_filings else None
@@ -374,9 +394,13 @@ def main():
             regime_tree_only=args.regime_tree_only,
             breadth=breadth,
             earnings_events=args.earnings_events,
+            chart_evaluation_from=args.chart_structure_from,
         )
         report["horizons"][horizon] = result
-        if breadth is not None:
+        if args.chart_structure_from:
+            comparison = result["chart_structure"]
+            outcome = comparison["holdout"][comparison["selected_on_development"]]["accuracy"]["overall"]
+        elif breadth is not None:
             outcome = result["breadth_comparison"]["models"]["with_breadth"]["accuracy"]["overall"]
         elif args.regime_tree_only:
             outcome = result["regime_tree"]["accuracy"]["overall"]
