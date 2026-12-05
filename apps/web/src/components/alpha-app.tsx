@@ -137,7 +137,7 @@ const tools = [
   { label: 'Portfolio review', href: '/portfolio-review', icon: ShieldCheck },
   { label: 'What changed?', href: '/reviews', icon: Bell },
   { label: 'Market snapshot', href: '/market', icon: Activity },
-  { label: 'Order blocks', href: '/order-blocks', icon: Activity },
+  { label: 'Price Zones', href: '/price-zones', icon: Activity },
   { label: 'Compare stocks', href: '/compare', icon: GitCompareArrows },
   { label: 'Research journal', href: '/journal', icon: NotebookPen },
   { label: 'Backtesting', href: '/backtest', icon: FlaskConical },
@@ -293,7 +293,7 @@ export default function AlphaApp() {
       return <AccountActionPage kind={path.slice(1)} />;
     if (path === '/') return <Overview onSearch={() => setSearchOpen(true)} />;
     if (path === '/market') return <MarketSnapshot />;
-    if (path === '/order-blocks') return <OrderBlockBoard />;
+    if (path === '/price-zones') return <OrderBlockBoard />;
     if (path === '/screener') return <Screener />;
     if (path === '/watchlist') return <Watchlist />;
     if (path === '/portfolio') return <PortfolioPage />;
@@ -337,7 +337,7 @@ export default function AlphaApp() {
     if (path === '/pricing') return <PricingPage />;
     if (path === '/alerts') return <AlertsPage />;
     if (path === '/terms' || path === '/privacy') return <LegalPage kind={path.slice(1)} />;
-    const stockPath = /^\/stocks\/([^/]+)(\/order-blocks)?$/.exec(path);
+    const stockPath = /^\/stocks\/([^/]+)(\/price-zones)?$/.exec(path);
     if (stockPath) {
       try {
         const symbol = decodeURIComponent(stockPath[1]).toUpperCase();
@@ -443,7 +443,7 @@ export default function AlphaApp() {
                   (item) =>
                     [
                       '/market',
-                      '/order-blocks',
+                      '/price-zones',
                       '/backtest',
                       '/valuation-lab',
                       '/portfolio-review',

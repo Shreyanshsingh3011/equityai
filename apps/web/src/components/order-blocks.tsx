@@ -57,8 +57,8 @@ export function orderBlockLevels(levels: OrderBlocks['levels']) {
 export function OrderBlockDetails({ snapshot }: { snapshot: OrderBlocks }) {
   const levels = orderBlockLevels(snapshot.levels);
   return (
-    <section aria-label="Order block details">
-      <h3>Order blocks and liquidity</h3>
+    <section aria-label="Price zone details">
+      <h3>Price zones and liquidity</h3>
       <p className="muted">
         {sourceLabel(snapshot.source_mode)}{snapshot.as_of && ` · Last candle ${snapshot.as_of}`}
       </p>
@@ -68,7 +68,7 @@ export function OrderBlockDetails({ snapshot }: { snapshot: OrderBlocks }) {
         <>
           {snapshot.zones.length ? (
             <div className="table-wrap">
-              <table aria-label="Daily order blocks">
+              <table aria-label="Daily price zones">
                 <thead><tr><th>Direction</th><th>Range</th><th>Status</th><th>Confirmed</th></tr></thead>
                 <tbody>
                   {snapshot.zones.map((zone) => (
@@ -95,7 +95,7 @@ export function OrderBlockDetails({ snapshot }: { snapshot: OrderBlocks }) {
           )}
         </>
       )}
-      <Link href="/order-blocks" className="back-link">Open order block scanner →</Link>
+      <Link href="/price-zones" className="back-link">Open Price Zones scanner →</Link>
     </section>
   );
 }
@@ -106,7 +106,7 @@ export default function OrderBlockBoard() {
   const items = data?.items.filter((row) => direction === 'all' || row.zone.direction === direction);
   return (
     <>
-      <PageTitle title="Order blocks" description="Scan daily stock charts for bullish and bearish zones and compare breadth across sectors." />
+      <PageTitle title="Price Zones" description="Scan daily stock charts for bullish and bearish zones and compare breadth across sectors." />
       {error && <ErrorState message={error} retry={reload} />}
       {loading && <Loading />}
       {data && items && (
@@ -135,7 +135,7 @@ export default function OrderBlockBoard() {
                   <tbody>
                     {items.map(({ symbol, name, sector, as_of, zone }) => (
                       <tr key={symbol}>
-                        <td><Link href={`/stocks/${encodeURIComponent(symbol)}/order-blocks`} title={name}><strong>{symbol}</strong></Link></td>
+                        <td><Link href={`/stocks/${encodeURIComponent(symbol)}/price-zones`} title={name}><strong>{symbol}</strong></Link></td>
                         <td>{sector}</td>
                         <td>{directions[zone.direction]}</td>
                         <td>{zoneRange(zone)}</td>

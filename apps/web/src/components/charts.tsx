@@ -153,7 +153,7 @@ export function LineChart({
                 height={Math.max(1, y(Math.max(zone.low, min)) - top)} fill={color} fillOpacity=".16"
                 stroke={color} strokeOpacity=".55" vectorEffect="non-scaling-stroke"
               >
-                <title>{zone.direction} order block · {money(zone.low)} to {money(zone.high)}</title>
+                <title>{zone.direction} price zone · {money(zone.low)} to {money(zone.high)}</title>
               </rect>
             );
           })}
