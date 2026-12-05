@@ -125,6 +125,16 @@ python scripts/replay_market_accuracy.py .private/signal-validation/real-replay/
 
 This measures the price-based research candidate on real historical outcomes. Measuring the full live Buy/Sell/Hold experience requires replayable historical company disclosures or archived original calls and independently reviewed prices.
 
+### Test price structure and participation
+
+```sh
+python scripts/replay_market_accuracy.py ../pit-data-sample/sample_data/prices_sample.csv --source Finance-broski-2bfc036 --through 2026-06-10 --chart-structure-from 2025-01-01 --output .private/signal-validation/chart-structure
+```
+
+The [Finance-broski sample](https://github.com/Finance-broski/pit-data-sample/tree/2bfc0364ebc0f1323bb3fff19174535aac3cc4c2) provides total-return closes and delivery percentages under CC BY 4.0. For archives with observation timestamps, include participation observations only when they were available by the after-close forecast deadline. The replay uses a consecutive exchange-session window for chart features. It measures the slope of log prices, directional efficiency, the distance to prior range boundaries, compression, and confirmed or rejected retests. An archive can supply `deliv_pct` on a 0–100 scale and adjusted OHLCV for additional features. The sample has no OHLCV. Optional inputs stay missing until supported by the archive.
+
+The replay compares the existing horizon-specific model, the same model fitted with chart inputs, and an equal-weight blend on identical stock calls. It chooses among those variants by balanced accuracy on earlier settled outcomes, then reports the locked choice's accuracy, class recall, coverage, and probability tiers alongside all matched alternatives. Monthly fits use outcomes settled before the fit month. The original 20- and 63-session windows and ±2% and ±5% Hold bands apply. This command runs a historical research comparison. Use new prospective outcomes to establish live performance.
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.
