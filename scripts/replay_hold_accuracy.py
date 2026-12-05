@@ -118,7 +118,7 @@ def issued_report(final, minima, eligible, band):
     }
 
 
-def replay_hold_accuracy(train, test, details, horizon, sessions, band_pct, evaluation_from):
+def hold_probability_replay(train, test, horizon, sessions, band_pct):
     incumbent = INCUMBENTS[horizon]
     observed = {}
     walk_forward_probabilities(
@@ -142,12 +142,20 @@ def replay_hold_accuracy(train, test, details, horizon, sessions, band_pct, eval
             hold = specialist.predict(call.inputs | call.context)
             if hold is not None:
                 matches.append((call, {"incumbent": original, "hold_specialist": replace_hold(original, hold)}))
+    return matches
+
+
+def replay_hold_accuracy(train, test, details, horizon, sessions, band_pct, evaluation_from):
+    incumbent = INCUMBENTS[horizon]
+    band = band_pct / 100
+    matches = hold_probability_replay(train, test, horizon, sessions, band_pct)
     development = [(call, choices) for call, choices in matches if call.settled_on < evaluation_from]
     final = [(call, choices) for call, choices in matches if call.issued_on >= evaluation_from]
     eligible = sum(call.issued_on >= evaluation_from for call in test)
     hold_threshold = pick_hold_threshold(development, band)
     thresholds = lock_action_thresholds(proposed(development, hold_threshold), band)
     final_proposals = proposed(final, hold_threshold)
+    original = {id(call): choices["incumbent"] for call, choices in final}
     for call, selected, probabilities in final_proposals:
         item = details[id(call)]
         selected_action = ACTIONS[selected]
@@ -157,7 +165,7 @@ def replay_hold_accuracy(train, test, details, horizon, sessions, band_pct, eval
             "issued_action": selected_action
             if probabilities[selected] >= thresholds.get(selected_action, float("inf")) else "no_call",
             **{f"hold_specialist_{name}": float(probabilities[i]) for i, name in enumerate(ACTIONS)},
-            **{f"incumbent_{name}": float(observed[id(call)][i]) for i, name in enumerate(ACTIONS)},
+            **{f"incumbent_{name}": float(original[id(call)][i]) for i, name in enumerate(ACTIONS)},
         })
     return {
         "policy": POLICY,

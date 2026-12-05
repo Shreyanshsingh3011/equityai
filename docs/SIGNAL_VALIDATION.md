@@ -148,6 +148,18 @@ The decision policy then tests an issuance threshold for each action on developm
 
 The breakout replay checks actual daily issue dates for a first confirmed retest within five sessions of a break beyond the prior 20-session range by 0.25 ATR. The breakout candle needs at least 1.5 times preceding median volume and prior ATR in the lower quartile of its preceding range. The event report gives results with an equal-weight sample market alignment filter, matched momentum comparisons, and counts from the first non-overlapping entry-to-exit windows. For candle archives, put adjusted open, high, low and close on the same price basis, retain observed volume, and leave unavailable candles empty. A stock with missing candle fields cannot generate a full-candle event.
 
+### Compare market, sector and stock direction
+
+```sh
+python scripts/replay_sector_direction.py adjusted-ohlcv.csv nse-index-closes.csv --source "Reviewed stock research panel" --index-source "Reviewed NSE price indices" --through 2026-12-03 --output .private/signal-validation/sector-direction
+```
+
+The index CSV uses `symbol,date,adjusted_close`. Supply `NIFTY_50` or pass an explicit market symbol and include the sector indices to compare. The replay estimates each stock's market exposure over its latest 126 sessions, removes the market component from each candidate sector index, and chooses the strongest positive residual association observed in both trailing halves. This is an estimated exposure, so the replay can use it without relying on a current constituent list. The same cutoff applies to the market, sector and stock observations. The candidate Hold model combines current systematic variance with longer-window residual variance before estimating mass inside the original Hold band.
+
+At each monthly cutoff the direction models fit only previously settled returns outside the Hold band. The market-only comparison uses its broader matched sample. The sector comparison fits every candidate on the same subset with usable sector evidence. Its variants add sector direction, stock residual direction, and a factor-based Hold estimate. The equal-side-weight challengers test whether reducing the training imbalance helps Sell, and the sector comparison includes a fixed equal blend with the incumbent. Scores from the reweighted fits require empirical evaluation before they can be interpreted as confidence.
+
+Selection requires both higher three-class accuracy and higher Sell recall on development windows. The later historical report includes matched coverage, recall and precision by action, and the issuance policy's coverage against the 20% floor. It preserves the same Hold bands, holding windows and next-session adjusted close entry used in the previous replay.
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.
