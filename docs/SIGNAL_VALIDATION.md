@@ -171,6 +171,18 @@ This offline replay fits shallow boosted trees on the existing non-overlapping s
 
 The optional India VIX CSV contains `date,index_close`. That comparison adds the close, five-session change, and implied-to-realized volatility measurements to the same staggered tree fit. Features use exact observed session closes. Missing measurements remain missing. The India VIX input reflects option-implied volatility and is evaluated as an input to the model. The development selection still requires improvement in both three-class accuracy and Sell recall. The report includes a later matched historical comparison and issued-signal coverage. [NSE India VIX methodology](https://www.nseindia.com/static/products-services/indices-indiavix-index)
 
+### Replay direction with longer Nifty history
+
+```sh
+python scripts/replay_market_transfer.py adjusted-ohlcv.csv nifty50-market-input.csv \
+  --source "Reviewed stock research panel" --market-source "Pinned Nifty 50 history" \
+  --through 2026-12-03 --output .private/signal-validation/market-transfer
+```
+
+The market CSV uses `symbol,date,adjusted_close`. The replay compares a five-year index fit with all available prior index history and a bearish-only adjustment. Fits use Nifty observations staggered by five sessions, balance their holding-period blocks, and require settlement before each monthly training cutoff. An equity's trailing market exposure limits the adjustment to Buy versus Sell odds. The incumbent Hold probability, label bands, and evaluation dates stay fixed.
+
+The historical runs used 4,711 Nifty 50 closes from September 2007 to December 2026 from [this pinned archive](https://huggingface.co/datasets/vishnun0027/nifty50/commit/8ad0c0fd8f2847812be969817b295883631dbd94). The long fit left 63-session accuracy unchanged at 44.55% on the recent full-candle stock panel and reduced it from 36.51% to 36.08% on the early panel. The 20-session results ranged from 41.93% to 41.87% on the early panel to 41.66% to 42.54% on the recent close-only panel. None of the three runs issued a call with the existing 90% confidence target. The experiment remains offline.
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.
