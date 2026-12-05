@@ -56,6 +56,7 @@ import {
   Empty,
 } from './shared';
 import { LineChart, Sparkline, ScoreRing } from './charts';
+import { OrderBlockDetails, orderBlockLevels, type OrderBlocks } from './order-blocks';
 import WorkspaceBrief from './workspace-home';
 
 type Market = {
@@ -411,14 +412,15 @@ function IssuerResearchFallback({ symbol, quoteError }: { symbol: string; quoteE
   );
 }
 
-export function StockDetail({ symbol }: { symbol: string }) {
+export function StockDetail({ symbol, showZones = false }: { symbol: string; showZones?: boolean }) {
   const stock = useQuery<Stock>(`/instruments/${encodeURIComponent(symbol)}`),
-    [tab, setTab] = useState('Brief'),
+    [tab, setTab] = useState(showZones ? 'Overview' : 'Brief'),
+    [orderBlocksVisible, setOrderBlocksVisible] = useState(showZones),
     [chatOpened, setChatOpened] = useState(false),
     [chatDraft, setChatDraft] = useState(''),
     [range, setRange] = useState(252),
     [model, setModel] = useState('long_term');
-  const bars = useQuery<{ items: Bar[]; chart_patterns?: ChartPatterns }>(
+  const bars = useQuery<{ items: Bar[]; chart_patterns?: ChartPatterns; order_blocks?: OrderBlocks }>(
       tab === 'Overview'
         ? `/instruments/${encodeURIComponent(symbol)}/ohlcv?sessions=${range}`
         : null,
@@ -438,6 +440,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
       tab === 'Financials' ? `/instruments/${encodeURIComponent(symbol)}/fundamentals` : null,
     ),
     all = useQuery<{ items: Stock[] }>(tab === 'Peers' ? `/instruments` : null);
+  const zoneSnapshot = bars.data?.order_blocks;
   const { ensureSession, notify } = useAlpha();
   if (stock.error) {
     return <IssuerResearchFallback key={symbol} symbol={symbol} quoteError={stock.error} />;
@@ -594,12 +597,22 @@ export function StockDetail({ symbol }: { symbol: string }) {
                 <ErrorState message={bars.error} />
               ) : bars.data ? (
                 <>
+                  {zoneSnapshot && (
+                    <button className="btn" aria-pressed={orderBlocksVisible}
+                      onClick={() => setOrderBlocksVisible((visible) => !visible)}>
+                      {orderBlocksVisible ? 'Hide price zones' : 'Show price zones'}
+                    </button>
+                  )}
                   <LineChart
                     values={bars.data.items.map((b) => b.close)}
                     labels={bars.data.items.map((b) => b.date)}
                     height={285}
                     currency
+                    candles={orderBlocksVisible ? bars.data.items : undefined}
+                    zones={orderBlocksVisible ? zoneSnapshot?.zones.filter((zone) => zone.status !== 'invalidated') : undefined}
+                    levels={orderBlocksVisible && zoneSnapshot ? orderBlockLevels(zoneSnapshot.levels) : undefined}
                   />
+                  {orderBlocksVisible && zoneSnapshot && <OrderBlockDetails snapshot={zoneSnapshot} />}
                   {bars.data.chart_patterns && <DailyChartTags patterns={bars.data.chart_patterns} />}
                 </>
               ) : (

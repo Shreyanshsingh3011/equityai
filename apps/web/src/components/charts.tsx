@@ -1,6 +1,7 @@
 'use client';
 import { useId, useState } from 'react';
-import { number } from '@/lib/api';
+import { money, number } from '@/lib/api';
+import type { Bar } from '@/lib/types';
 
 export function Sparkline({
   values,
@@ -49,17 +50,28 @@ export function LineChart({
   comparison,
   height = 250,
   currency = false,
+  candles,
+  zones = [],
+  levels = [],
 }: {
   values: number[];
   labels: string[];
   comparison?: number[];
   height?: number;
   currency?: boolean;
+  candles?: Bar[];
+  zones?: { confirmed_on: string; direction: 'bullish' | 'bearish'; low: number; high: number }[];
+  levels?: { label: string; price: number }[];
 }) {
   const id = useId().replaceAll(':', '');
   const [hover, setHover] = useState<number | null>(null);
   if (values.length < 2) return <div className="empty">Not enough observations to chart.</div>;
-  const all = [...values, ...(comparison || [])],
+  const validCandles = candles?.map((bar) => {
+    const { open, high, low, close } = bar;
+    return [open, high, low, close].every(Number.isFinite) &&
+      low > 0 && high >= Math.max(open, close) && low <= Math.min(open, close) ? bar : null;
+  });
+  const all = [...values, ...(comparison || []), ...(validCandles?.flatMap((bar) => bar ? [bar.low, bar.high] : []) || [])],
     min = Math.min(...all) * 0.985,
     max = Math.max(...all) * 1.015,
     span = max - min || 1;
@@ -69,7 +81,9 @@ export function LineChart({
   const x = (i: number) => pad + (i / (values.length - 1)) * (w - pad * 2),
     y = (v: number) => plotH - ((v - min) / span) * (plotH - 15);
   const path = (a: number[]) => a.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ');
-  const i = hover === null ? values.length - 1 : hover;
+  const i = Math.min(hover ?? values.length - 1, values.length - 1);
+  const candleWidth = Math.min(10, (w - pad * 2) / values.length * 0.68);
+  const hoveredCandle = validCandles?.[i];
   return (
     <div className="chart" onPointerLeave={() => setHover(null)}>
       <div className="chart-tooltip">
@@ -78,13 +92,16 @@ export function LineChart({
           {currency ? '₹' : ''}
           {number(values[i])}
         </strong>
+        {hoveredCandle && (
+          <span>Open {money(hoveredCandle.open)} · High {money(hoveredCandle.high)} · Low {money(hoveredCandle.low)}</span>
+        )}
         {comparison && <span>Benchmark {number(comparison[i])}</span>}
       </div>
       <div className="chart-inner">
         <svg
           viewBox={`0 0 ${w} ${height}`}
           role="img"
-          aria-label={`Historical chart, ${labels[0]} to ${labels.at(-1)}; first ${number(values[0])}, last ${number(values.at(-1))}`}
+          aria-label={`${candles ? 'Daily candlestick chart with price zones' : 'Historical chart'}, ${labels[0]} to ${labels.at(-1)}, first close ${number(values[0])}, last close ${number(values.at(-1))}`}
           onPointerMove={(e) => {
             const b = e.currentTarget.getBoundingClientRect();
             setHover(
@@ -125,10 +142,34 @@ export function LineChart({
               </text>
             </g>
           ))}
-          <path
-            d={`${path(values)} L${x(values.length - 1)},${plotH} L${pad},${plotH} Z`}
-            fill={`url(#${id})`}
-          />
+          {zones.map((zone) => {
+            const start = labels.findIndex((label) => label >= zone.confirmed_on);
+            if (start < 0 || zone.high < min || zone.low > max) return null;
+            const color = zone.direction === 'bullish' ? 'var(--teal)' : 'var(--red)';
+            const top = y(Math.min(zone.high, max));
+            return (
+              <rect key={`${zone.direction}-${zone.confirmed_on}`}
+                x={Math.min(x(start), w - candleWidth)} y={top} width={Math.max(candleWidth, x(values.length - 1) - x(start))}
+                height={Math.max(1, y(Math.max(zone.low, min)) - top)} fill={color} fillOpacity=".16"
+                stroke={color} strokeOpacity=".55" vectorEffect="non-scaling-stroke"
+              >
+                <title>{zone.direction} price zone · {money(zone.low)} to {money(zone.high)}</title>
+              </rect>
+            );
+          })}
+          {levels.filter(({ price }) => price >= min && price <= max).map(({ label, price }) => (
+            <line key={label} x1={pad} x2={w - pad} y1={y(price)} y2={y(price)}
+              stroke="var(--muted)" strokeDasharray="5 5" vectorEffect="non-scaling-stroke"
+            >
+              <title>{label} · {money(price)}</title>
+            </line>
+          ))}
+          {!candles && (
+            <path
+              d={`${path(values)} L${x(values.length - 1)},${plotH} L${pad},${plotH} Z`}
+              fill={`url(#${id})`}
+            />
+          )}
           {comparison && (
             <path
               d={path(comparison)}
@@ -139,13 +180,21 @@ export function LineChart({
               vectorEffect="non-scaling-stroke"
             />
           )}
-          <path
-            d={path(values)}
-            fill="none"
-            stroke="var(--teal)"
-            strokeWidth="2.2"
-            vectorEffect="non-scaling-stroke"
-          />
+          {validCandles ? (
+            validCandles.map((bar, idx) => {
+              if (!bar) return null;
+              const color = bar.close >= bar.open ? 'var(--teal)' : 'var(--red)';
+              return (
+                <g key={bar.date} fill={color}>
+                  <line x1={x(idx)} x2={x(idx)} y1={y(bar.high)} y2={y(bar.low)} stroke={color} />
+                  <rect x={x(idx) - candleWidth / 2} y={y(Math.max(bar.close, bar.open))}
+                    width={candleWidth} height={Math.max(1, Math.abs(y(bar.close) - y(bar.open)))} />
+                </g>
+              );
+            })
+          ) : (
+            <path d={path(values)} fill="none" stroke="var(--teal)" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+          )}
           {hover !== null && (
             <g>
               <line

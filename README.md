@@ -12,6 +12,8 @@ Home links to the **Issuer filings** pilot for four Indian companies. Stock brie
 
 **More tools → Operating dashboards** records private IT-services and banking KPIs with exact source excerpts and personal review. Period comparisons require matching definitions and bases; incompatible or missing periods stay separate. See [the operating research guide](docs/OPERATING_DASHBOARDS.md).
 
+**More tools → Price Zones** ranks active price zones across the loaded stock universe and displays sector breadth. Open a ranked stock to inspect its daily candle overlay, confirmation date, retest or invalidation, and estimated liquidity levels. A zone needs a close past a confirmed swing, at least one trailing 14-session average true range of displacement from the opposite candle's close, and a close outside that candle's range. Prices come from the synthetic fixture or the published provider snapshot. The ranking reflects price structure and makes no change to the Buy/Sell/Hold model.
+
 Saved research boards now include **Review evidence changes**. New personal conclusions establish a compact baseline for later additions, corrections, withdrawals, removals and lost source eligibility. Older conclusions are explicitly unavailable for detailed comparison. See [the comparison and privacy rules](docs/EVIDENCE_CHANGE_REVIEW.md).
 
 Open a saved research grid or moat notebook and choose **Research memo** for a cited report, single-company scope and printable HTML/Markdown/JSON exports. Reports preserve personal conclusions and evidence gaps without generating company claims. See [research memo behavior](docs/RESEARCH_MEMOS.md).
