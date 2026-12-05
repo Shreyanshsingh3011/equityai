@@ -1,0 +1,26 @@
+name: Verify research alpha
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r apps/api/requirements.lock.txt
+      - run: pytest tests -q --junitxml=evidence/backend-tests.xml
+        env: {PYTHONPATH: 'apps/api:apps/worker'}
+      - uses: pnpm/action-setup@v4
+        with: {version: '10.11.0'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24', cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: node tests/client-requests.mjs
+      - run: pnpm build
+      - run: pip install pip-audit && pip-audit -r apps/api/requirements.lock.txt
+      - run: pnpm audit --prod
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: verification, path: evidence/}

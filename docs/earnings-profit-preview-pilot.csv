@@ -1,0 +1,11 @@
+symbol,period_end,published_on,metric,basis,expected_cr,publisher,source_url,source_locator
+INFY,2024-09-30,2024-10-10,profit_attributable_to_owners,Consolidated,6851.1,BOBCAPS Research,https://www.barodaetrade.com/Reports/ITServices-Q2FY25Preview10Oct24-Research.pdf#page=4,Figure 3 PAT Q2FY25E in INR million
+HCLTECH,2024-09-30,2024-10-10,profit_attributable_to_owners,Consolidated,4151.4,BOBCAPS Research,https://www.barodaetrade.com/Reports/ITServices-Q2FY25Preview10Oct24-Research.pdf#page=4,Figure 4 PAT Q2FY25E in INR million
+TECHM,2024-09-30,2024-10-10,profit_attributable_to_owners,Consolidated,978.9,BOBCAPS Research,https://www.barodaetrade.com/Reports/ITServices-Q2FY25Preview10Oct24-Research.pdf#page=5,Figure 6 PAT Q2FY25E in INR million
+TCS,2025-09-30,2025-10-01,profit_attributable_to_owners,Consolidated,12484.2,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 Net profits Q2FY26E in INR million
+INFY,2025-09-30,2025-10-01,profit_attributable_to_owners,Consolidated,7303.7,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 Net profits Q2FY26E in INR million
+HCLTECH,2025-09-30,2025-10-01,profit_attributable_to_owners,Consolidated,4320,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 Net profits Q2FY26E in INR million
+TECHM,2025-09-30,2025-10-01,profit_attributable_to_owners,Consolidated,1287.4,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 Net profits Q2FY26E in INR million
+INFY,2026-09-30,2026-09-26,profit_attributable_to_owners,Consolidated,8126.5,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Net profits Q2FY27E in INR million
+HCLTECH,2026-09-30,2026-09-26,profit_attributable_to_owners,Consolidated,4760.1,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Net profits Q2FY27E in INR million
+TECHM,2026-09-30,2026-09-26,profit_attributable_to_owners,Consolidated,1797.6,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Net profits Q2FY27E in INR million

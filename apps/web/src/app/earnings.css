@@ -1,0 +1,180 @@
+.earnings-workspace {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.earnings-workspace > *,
+.earnings-filters > *,
+.earnings-form-grid > *,
+.earnings-cues > * {
+  min-width: 0;
+}
+.earnings-company {
+  max-width: 430px;
+}
+.earnings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.earnings-actions .tabs {
+  margin: 0;
+}
+.earnings-body {
+  padding: 22px;
+  display: grid;
+  gap: 16px;
+}
+.earnings-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.earnings-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.earnings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.earnings-table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.earnings-table th[scope='row'] {
+  text-align: left;
+  font-weight: 600;
+  min-width: 180px;
+}
+.earnings-table td {
+  text-align: right;
+  white-space: nowrap;
+}
+.earnings-cues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding: 22px;
+}
+.earnings-cue {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+.earnings-cue.review {
+  border-left: 4px solid #9c6b18;
+}
+.earnings-cue p {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.earnings-state {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  text-transform: none;
+}
+.earnings-register {
+  padding: 0 22px;
+}
+.earnings-observation {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+}
+.earnings-observation:last-child {
+  border-bottom: 0;
+}
+.earnings-observation h3 {
+  margin: 10px 0;
+}
+.earnings-source {
+  margin: 12px 0;
+  padding: 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.earnings-source p {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.earnings-source blockquote {
+  margin: 12px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.earnings-source-row {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.earnings-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.earnings-confirm input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+.earnings-excerpts {
+  max-height: 320px;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+}
+.earnings-excerpts button {
+  padding: 12px;
+  background: var(--bg);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.earnings-workspace summary {
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.8;
+}
+@media (max-width: 900px) {
+  .earnings-filters,
+  .earnings-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .earnings-filters,
+  .earnings-form-grid,
+  .earnings-cues {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .earnings-body,
+  .earnings-cues {
+    padding: 16px;
+  }
+  .earnings-hero > svg {
+    display: none;
+  }
+}

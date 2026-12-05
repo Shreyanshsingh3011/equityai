@@ -1,0 +1,9 @@
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/*.db*
+.env
+.venv
+evidence
+test-results

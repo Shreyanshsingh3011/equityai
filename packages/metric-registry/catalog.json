@@ -1,0 +1,1082 @@
+[
+  {
+    "id": "01-01",
+    "name": "ROE trailing twelve months"
+  },
+  {
+    "id": "01-02",
+    "name": "ROE 3-year median"
+  },
+  {
+    "id": "01-03",
+    "name": "ROCE trailing twelve months"
+  },
+  {
+    "id": "01-04",
+    "name": "ROCE 3-year median"
+  },
+  {
+    "id": "01-05",
+    "name": "ROIC trailing twelve months"
+  },
+  {
+    "id": "01-06",
+    "name": "Incremental ROIC"
+  },
+  {
+    "id": "01-07",
+    "name": "Return on assets"
+  },
+  {
+    "id": "01-08",
+    "name": "Return on tangible assets"
+  },
+  {
+    "id": "01-09",
+    "name": "Gross profit margin"
+  },
+  {
+    "id": "01-10",
+    "name": "Gross margin 3-year change"
+  },
+  {
+    "id": "01-11",
+    "name": "EBITDA margin"
+  },
+  {
+    "id": "01-12",
+    "name": "EBITDA margin 3-year stability"
+  },
+  {
+    "id": "01-13",
+    "name": "EBIT margin"
+  },
+  {
+    "id": "01-14",
+    "name": "Pretax profit margin"
+  },
+  {
+    "id": "01-15",
+    "name": "Net profit margin"
+  },
+  {
+    "id": "01-16",
+    "name": "Operating cash flow margin"
+  },
+  {
+    "id": "01-17",
+    "name": "Free cash flow margin"
+  },
+  {
+    "id": "01-18",
+    "name": "Cash return on invested capital"
+  },
+  {
+    "id": "01-19",
+    "name": "Total asset turnover"
+  },
+  {
+    "id": "01-20",
+    "name": "Fixed asset turnover"
+  },
+  {
+    "id": "01-21",
+    "name": "Receivables turnover"
+  },
+  {
+    "id": "01-22",
+    "name": "Inventory turnover"
+  },
+  {
+    "id": "01-23",
+    "name": "Payables turnover"
+  },
+  {
+    "id": "01-24",
+    "name": "Working capital turnover"
+  },
+  {
+    "id": "01-25",
+    "name": "Revenue per employee"
+  },
+  {
+    "id": "01-26",
+    "name": "Profit per employee"
+  },
+  {
+    "id": "01-27",
+    "name": "Sales-to-invested-capital"
+  },
+  {
+    "id": "01-28",
+    "name": "EBITDA-to-capital-employed"
+  },
+  {
+    "id": "01-29",
+    "name": "Free cash flow-to-net-income"
+  },
+  {
+    "id": "01-30",
+    "name": "Operating cash flow-to-net-income"
+  },
+  {
+    "id": "01-31",
+    "name": "Accruals ratio"
+  },
+  {
+    "id": "01-32",
+    "name": "Piotroski F-score"
+  },
+  {
+    "id": "01-33",
+    "name": "Gross profit-to-assets"
+  },
+  {
+    "id": "01-34",
+    "name": "Earnings persistence"
+  },
+  {
+    "id": "01-35",
+    "name": "Return on equity 5-year dispersion"
+  },
+  {
+    "id": "01-36",
+    "name": "Return on capital 5-year dispersion"
+  },
+  {
+    "id": "01-37",
+    "name": "Operating margin 5-year dispersion"
+  },
+  {
+    "id": "01-38",
+    "name": "Profitability trend slope"
+  },
+  {
+    "id": "01-39",
+    "name": "Operating leverage estimate"
+  },
+  {
+    "id": "01-40",
+    "name": "Cash conversion cycle stability"
+  },
+  {
+    "id": "02-01",
+    "name": "Revenue YoY growth"
+  },
+  {
+    "id": "02-02",
+    "name": "Revenue QoQ growth seasonally adjusted"
+  },
+  {
+    "id": "02-03",
+    "name": "Revenue 3-year CAGR"
+  },
+  {
+    "id": "02-04",
+    "name": "Revenue 5-year CAGR"
+  },
+  {
+    "id": "02-05",
+    "name": "Revenue 10-year CAGR"
+  },
+  {
+    "id": "02-06",
+    "name": "Revenue growth acceleration"
+  },
+  {
+    "id": "02-07",
+    "name": "Revenue growth consistency"
+  },
+  {
+    "id": "02-08",
+    "name": "EBITDA YoY growth"
+  },
+  {
+    "id": "02-09",
+    "name": "EBITDA 3-year CAGR"
+  },
+  {
+    "id": "02-10",
+    "name": "EBITDA 5-year CAGR"
+  },
+  {
+    "id": "02-11",
+    "name": "EBIT YoY growth"
+  },
+  {
+    "id": "02-12",
+    "name": "EBIT 3-year CAGR"
+  },
+  {
+    "id": "02-13",
+    "name": "Net profit YoY growth"
+  },
+  {
+    "id": "02-14",
+    "name": "Net profit QoQ growth seasonally adjusted"
+  },
+  {
+    "id": "02-15",
+    "name": "Net profit 3-year CAGR"
+  },
+  {
+    "id": "02-16",
+    "name": "Net profit 5-year CAGR"
+  },
+  {
+    "id": "02-17",
+    "name": "Adjusted EPS YoY growth"
+  },
+  {
+    "id": "02-18",
+    "name": "Adjusted EPS 3-year CAGR"
+  },
+  {
+    "id": "02-19",
+    "name": "Adjusted EPS 5-year CAGR"
+  },
+  {
+    "id": "02-20",
+    "name": "Operating cash flow YoY growth"
+  },
+  {
+    "id": "02-21",
+    "name": "Operating cash flow 3-year CAGR"
+  },
+  {
+    "id": "02-22",
+    "name": "Free cash flow YoY growth"
+  },
+  {
+    "id": "02-23",
+    "name": "Free cash flow 3-year CAGR"
+  },
+  {
+    "id": "02-24",
+    "name": "Book value per share YoY growth"
+  },
+  {
+    "id": "02-25",
+    "name": "Book value per share 5-year CAGR"
+  },
+  {
+    "id": "02-26",
+    "name": "Dividend per share 5-year CAGR"
+  },
+  {
+    "id": "02-27",
+    "name": "Gross profit YoY growth"
+  },
+  {
+    "id": "02-28",
+    "name": "Gross profit 3-year CAGR"
+  },
+  {
+    "id": "02-29",
+    "name": "Order book growth when disclosed"
+  },
+  {
+    "id": "02-30",
+    "name": "Customer growth when disclosed"
+  },
+  {
+    "id": "02-31",
+    "name": "Same-store sales growth when disclosed"
+  },
+  {
+    "id": "02-32",
+    "name": "Capacity expansion growth when disclosed"
+  },
+  {
+    "id": "02-33",
+    "name": "Margin expansion rate"
+  },
+  {
+    "id": "02-34",
+    "name": "Share count dilution rate"
+  },
+  {
+    "id": "02-35",
+    "name": "Organic revenue growth when disclosed"
+  },
+  {
+    "id": "03-01",
+    "name": "Trailing P/E"
+  },
+  {
+    "id": "03-02",
+    "name": "Forward P/E when licensed estimates exist"
+  },
+  {
+    "id": "03-03",
+    "name": "Price-to-book"
+  },
+  {
+    "id": "03-04",
+    "name": "Price-to-tangible-book"
+  },
+  {
+    "id": "03-05",
+    "name": "Price-to-sales"
+  },
+  {
+    "id": "03-06",
+    "name": "Price-to-operating-cash-flow"
+  },
+  {
+    "id": "03-07",
+    "name": "Price-to-free-cash-flow"
+  },
+  {
+    "id": "03-08",
+    "name": "Enterprise value-to-EBITDA"
+  },
+  {
+    "id": "03-09",
+    "name": "Enterprise value-to-EBIT"
+  },
+  {
+    "id": "03-10",
+    "name": "Enterprise value-to-sales"
+  },
+  {
+    "id": "03-11",
+    "name": "Enterprise value-to-free-cash-flow"
+  },
+  {
+    "id": "03-12",
+    "name": "Earnings yield"
+  },
+  {
+    "id": "03-13",
+    "name": "Free cash flow yield"
+  },
+  {
+    "id": "03-14",
+    "name": "Operating cash flow yield"
+  },
+  {
+    "id": "03-15",
+    "name": "Dividend yield"
+  },
+  {
+    "id": "03-16",
+    "name": "Shareholder yield"
+  },
+  {
+    "id": "03-17",
+    "name": "PEG using defensible growth basis"
+  },
+  {
+    "id": "03-18",
+    "name": "EV-to-invested-capital"
+  },
+  {
+    "id": "03-19",
+    "name": "Price-to-net-current-asset-value"
+  },
+  {
+    "id": "03-20",
+    "name": "Price-to-net-cash"
+  },
+  {
+    "id": "03-21",
+    "name": "P/E versus sector median"
+  },
+  {
+    "id": "03-22",
+    "name": "P/B versus sector median"
+  },
+  {
+    "id": "03-23",
+    "name": "EV/EBITDA versus sector median"
+  },
+  {
+    "id": "03-24",
+    "name": "P/E historical percentile 5-year"
+  },
+  {
+    "id": "03-25",
+    "name": "P/B historical percentile 5-year"
+  },
+  {
+    "id": "03-26",
+    "name": "EV/EBITDA historical percentile 5-year"
+  },
+  {
+    "id": "03-27",
+    "name": "Earnings-yield spread versus bond yield"
+  },
+  {
+    "id": "03-28",
+    "name": "Dividend yield historical percentile"
+  },
+  {
+    "id": "03-29",
+    "name": "Discounted cash flow scenario implied upside"
+  },
+  {
+    "id": "03-30",
+    "name": "Reverse DCF implied growth"
+  },
+  {
+    "id": "04-01",
+    "name": "Total debt-to-equity"
+  },
+  {
+    "id": "04-02",
+    "name": "Net debt-to-equity"
+  },
+  {
+    "id": "04-03",
+    "name": "Net debt-to-EBITDA"
+  },
+  {
+    "id": "04-04",
+    "name": "Gross debt-to-EBITDA"
+  },
+  {
+    "id": "04-05",
+    "name": "Interest coverage EBIT basis"
+  },
+  {
+    "id": "04-06",
+    "name": "Interest coverage EBITDA basis"
+  },
+  {
+    "id": "04-07",
+    "name": "Debt service coverage where calculable"
+  },
+  {
+    "id": "04-08",
+    "name": "Current ratio"
+  },
+  {
+    "id": "04-09",
+    "name": "Quick ratio"
+  },
+  {
+    "id": "04-10",
+    "name": "Cash ratio"
+  },
+  {
+    "id": "04-11",
+    "name": "Working capital-to-sales"
+  },
+  {
+    "id": "04-12",
+    "name": "Cash-to-total-assets"
+  },
+  {
+    "id": "04-13",
+    "name": "Tangible net worth"
+  },
+  {
+    "id": "04-14",
+    "name": "Net working capital"
+  },
+  {
+    "id": "04-15",
+    "name": "Receivables days"
+  },
+  {
+    "id": "04-16",
+    "name": "Inventory days"
+  },
+  {
+    "id": "04-17",
+    "name": "Payables days"
+  },
+  {
+    "id": "04-18",
+    "name": "Cash conversion cycle"
+  },
+  {
+    "id": "04-19",
+    "name": "Operating cash flow-to-current-liabilities"
+  },
+  {
+    "id": "04-20",
+    "name": "Free cash flow-to-total-debt"
+  },
+  {
+    "id": "04-21",
+    "name": "Net debt-to-free-cash-flow"
+  },
+  {
+    "id": "04-22",
+    "name": "Cash flow from operations TTM"
+  },
+  {
+    "id": "04-23",
+    "name": "Capital expenditure-to-sales"
+  },
+  {
+    "id": "04-24",
+    "name": "Maintenance capex ratio when disclosed"
+  },
+  {
+    "id": "04-25",
+    "name": "Dividend payout-to-free-cash-flow"
+  },
+  {
+    "id": "04-26",
+    "name": "Debt maturity due within 12 months"
+  },
+  {
+    "id": "04-27",
+    "name": "Contingent liabilities-to-equity"
+  },
+  {
+    "id": "04-28",
+    "name": "Lease-adjusted leverage"
+  },
+  {
+    "id": "04-29",
+    "name": "Cash interest paid coverage"
+  },
+  {
+    "id": "04-30",
+    "name": "3-year cash flow adequacy ratio"
+  },
+  {
+    "id": "05-01",
+    "name": "RSI 14-day"
+  },
+  {
+    "id": "05-02",
+    "name": "RSI 7-day"
+  },
+  {
+    "id": "05-03",
+    "name": "MACD 12-26"
+  },
+  {
+    "id": "05-04",
+    "name": "MACD signal spread"
+  },
+  {
+    "id": "05-05",
+    "name": "MACD histogram slope"
+  },
+  {
+    "id": "05-06",
+    "name": "SMA 20-day distance"
+  },
+  {
+    "id": "05-07",
+    "name": "SMA 50-day distance"
+  },
+  {
+    "id": "05-08",
+    "name": "SMA 100-day distance"
+  },
+  {
+    "id": "05-09",
+    "name": "SMA 200-day distance"
+  },
+  {
+    "id": "05-10",
+    "name": "EMA 9-day distance"
+  },
+  {
+    "id": "05-11",
+    "name": "EMA 21-day distance"
+  },
+  {
+    "id": "05-12",
+    "name": "EMA 50-day distance"
+  },
+  {
+    "id": "05-13",
+    "name": "20/50-day moving average crossover state"
+  },
+  {
+    "id": "05-14",
+    "name": "50/200-day moving average crossover state"
+  },
+  {
+    "id": "05-15",
+    "name": "20-day SMA slope"
+  },
+  {
+    "id": "05-16",
+    "name": "50-day SMA slope"
+  },
+  {
+    "id": "05-17",
+    "name": "200-day SMA slope"
+  },
+  {
+    "id": "05-18",
+    "name": "Bollinger upper band distance"
+  },
+  {
+    "id": "05-19",
+    "name": "Bollinger lower band distance"
+  },
+  {
+    "id": "05-20",
+    "name": "Bollinger bandwidth"
+  },
+  {
+    "id": "05-21",
+    "name": "Bollinger percent B"
+  },
+  {
+    "id": "05-22",
+    "name": "ADX 14-day"
+  },
+  {
+    "id": "05-23",
+    "name": "Positive directional indicator"
+  },
+  {
+    "id": "05-24",
+    "name": "Negative directional indicator"
+  },
+  {
+    "id": "05-25",
+    "name": "Stochastic percent K"
+  },
+  {
+    "id": "05-26",
+    "name": "Stochastic percent D"
+  },
+  {
+    "id": "05-27",
+    "name": "Stochastic RSI"
+  },
+  {
+    "id": "05-28",
+    "name": "Williams percent R"
+  },
+  {
+    "id": "05-29",
+    "name": "Commodity channel index"
+  },
+  {
+    "id": "05-30",
+    "name": "Rate of change 10-day"
+  },
+  {
+    "id": "05-31",
+    "name": "Rate of change 20-day"
+  },
+  {
+    "id": "05-32",
+    "name": "Rate of change 60-day"
+  },
+  {
+    "id": "05-33",
+    "name": "Momentum 12-1 month"
+  },
+  {
+    "id": "05-34",
+    "name": "Price above 52-week low percentage"
+  },
+  {
+    "id": "05-35",
+    "name": "Price below 52-week high percentage"
+  },
+  {
+    "id": "05-36",
+    "name": "20-day breakout flag"
+  },
+  {
+    "id": "05-37",
+    "name": "55-day breakout flag"
+  },
+  {
+    "id": "05-38",
+    "name": "20-day support distance"
+  },
+  {
+    "id": "05-39",
+    "name": "20-day resistance distance"
+  },
+  {
+    "id": "05-40",
+    "name": "ATR 14-day as percent price"
+  },
+  {
+    "id": "05-41",
+    "name": "Ichimoku Tenkan/Kijun spread"
+  },
+  {
+    "id": "05-42",
+    "name": "Ichimoku cloud position"
+  },
+  {
+    "id": "05-43",
+    "name": "Parabolic SAR distance"
+  },
+  {
+    "id": "05-44",
+    "name": "Aroon up"
+  },
+  {
+    "id": "05-45",
+    "name": "Aroon down"
+  },
+  {
+    "id": "05-46",
+    "name": "Ultimate oscillator"
+  },
+  {
+    "id": "05-47",
+    "name": "True strength index"
+  },
+  {
+    "id": "05-48",
+    "name": "Keltner channel position"
+  },
+  {
+    "id": "05-49",
+    "name": "Donchian channel position"
+  },
+  {
+    "id": "05-50",
+    "name": "Monthly trend agreement score"
+  },
+  {
+    "id": "06-01",
+    "name": "Average daily traded value 20-day"
+  },
+  {
+    "id": "06-02",
+    "name": "Average daily traded value 60-day"
+  },
+  {
+    "id": "06-03",
+    "name": "Average daily volume 20-day"
+  },
+  {
+    "id": "06-04",
+    "name": "Relative volume 1-day versus 20-day"
+  },
+  {
+    "id": "06-05",
+    "name": "Relative volume 5-day versus 20-day"
+  },
+  {
+    "id": "06-06",
+    "name": "Volume trend 20-day slope"
+  },
+  {
+    "id": "06-07",
+    "name": "Dollar-volume volatility"
+  },
+  {
+    "id": "06-08",
+    "name": "Bid-ask spread when licensed"
+  },
+  {
+    "id": "06-09",
+    "name": "Estimated Amihud illiquidity"
+  },
+  {
+    "id": "06-10",
+    "name": "Turnover ratio float-adjusted"
+  },
+  {
+    "id": "06-11",
+    "name": "Delivery percentage when licensed"
+  },
+  {
+    "id": "06-12",
+    "name": "Delivery percentage 20-day trend"
+  },
+  {
+    "id": "06-13",
+    "name": "On-balance volume 20-day slope"
+  },
+  {
+    "id": "06-14",
+    "name": "Accumulation/distribution line slope"
+  },
+  {
+    "id": "06-15",
+    "name": "Chaikin money flow"
+  },
+  {
+    "id": "06-16",
+    "name": "Money flow index"
+  },
+  {
+    "id": "06-17",
+    "name": "VWAP distance intraday when licensed"
+  },
+  {
+    "id": "06-18",
+    "name": "Volume-weighted momentum 20-day"
+  },
+  {
+    "id": "06-19",
+    "name": "Volume breakout confirmation"
+  },
+  {
+    "id": "06-20",
+    "name": "Market impact estimate at assumed order size"
+  },
+  {
+    "id": "07-01",
+    "name": "Promoter ownership percentage"
+  },
+  {
+    "id": "07-02",
+    "name": "Promoter ownership 4-quarter change"
+  },
+  {
+    "id": "07-03",
+    "name": "Promoter pledged shares percentage"
+  },
+  {
+    "id": "07-04",
+    "name": "Promoter pledge 4-quarter change"
+  },
+  {
+    "id": "07-05",
+    "name": "Domestic institutional ownership percentage"
+  },
+  {
+    "id": "07-06",
+    "name": "Domestic institutional ownership 4-quarter change"
+  },
+  {
+    "id": "07-07",
+    "name": "Foreign institutional ownership percentage"
+  },
+  {
+    "id": "07-08",
+    "name": "Foreign institutional ownership 4-quarter change"
+  },
+  {
+    "id": "07-09",
+    "name": "Mutual fund ownership percentage"
+  },
+  {
+    "id": "07-10",
+    "name": "Retail ownership percentage"
+  },
+  {
+    "id": "07-11",
+    "name": "Public shareholding compliance flag"
+  },
+  {
+    "id": "07-12",
+    "name": "Major shareholder concentration"
+  },
+  {
+    "id": "07-13",
+    "name": "Board independence ratio"
+  },
+  {
+    "id": "07-14",
+    "name": "Independent director attendance when disclosed"
+  },
+  {
+    "id": "07-15",
+    "name": "Auditor qualification disclosure flag"
+  },
+  {
+    "id": "07-16",
+    "name": "Auditor resignation event flag"
+  },
+  {
+    "id": "07-17",
+    "name": "Related-party transaction intensity"
+  },
+  {
+    "id": "07-18",
+    "name": "Regulatory enforcement disclosure count"
+  },
+  {
+    "id": "07-19",
+    "name": "Insider trading disclosure net activity"
+  },
+  {
+    "id": "07-20",
+    "name": "Annual report filing timeliness"
+  },
+  {
+    "id": "08-01",
+    "name": "Sector-relative 1-month return"
+  },
+  {
+    "id": "08-02",
+    "name": "Sector-relative 3-month return"
+  },
+  {
+    "id": "08-03",
+    "name": "Sector-relative 12-month return"
+  },
+  {
+    "id": "08-04",
+    "name": "Sector earnings growth median"
+  },
+  {
+    "id": "08-05",
+    "name": "Sector ROCE median"
+  },
+  {
+    "id": "08-06",
+    "name": "Sector valuation premium/discount"
+  },
+  {
+    "id": "08-07",
+    "name": "Sector market breadth above 200-day SMA"
+  },
+  {
+    "id": "08-08",
+    "name": "Industry revenue growth proxy"
+  },
+  {
+    "id": "08-09",
+    "name": "Benchmark-relative strength 6-month"
+  },
+  {
+    "id": "08-10",
+    "name": "Benchmark-relative volatility"
+  },
+  {
+    "id": "08-11",
+    "name": "Policy repo rate latest"
+  },
+  {
+    "id": "08-12",
+    "name": "10-year government bond yield latest"
+  },
+  {
+    "id": "08-13",
+    "name": "CPI inflation latest"
+  },
+  {
+    "id": "08-14",
+    "name": "INR effective exchange rate sensitivity estimate"
+  },
+  {
+    "id": "08-15",
+    "name": "Commodity input price sensitivity estimate"
+  },
+  {
+    "id": "09-01",
+    "name": "Historical volatility 20-day"
+  },
+  {
+    "id": "09-02",
+    "name": "Historical volatility 60-day"
+  },
+  {
+    "id": "09-03",
+    "name": "Historical volatility 252-day"
+  },
+  {
+    "id": "09-04",
+    "name": "Downside deviation 252-day"
+  },
+  {
+    "id": "09-05",
+    "name": "Beta to NIFTY 50 252-day"
+  },
+  {
+    "id": "09-06",
+    "name": "Beta to sector index 252-day"
+  },
+  {
+    "id": "09-07",
+    "name": "Correlation to NIFTY 50 252-day"
+  },
+  {
+    "id": "09-08",
+    "name": "Maximum drawdown 1-year"
+  },
+  {
+    "id": "09-09",
+    "name": "Maximum drawdown 3-year"
+  },
+  {
+    "id": "09-10",
+    "name": "Drawdown recovery duration"
+  },
+  {
+    "id": "09-11",
+    "name": "Historical VaR 95 percent 1-day"
+  },
+  {
+    "id": "09-12",
+    "name": "Historical CVaR 95 percent 1-day"
+  },
+  {
+    "id": "09-13",
+    "name": "Sharpe ratio trailing year"
+  },
+  {
+    "id": "09-14",
+    "name": "Sortino ratio trailing year"
+  },
+  {
+    "id": "09-15",
+    "name": "Calmar ratio trailing 3-year"
+  },
+  {
+    "id": "09-16",
+    "name": "Tracking error versus benchmark"
+  },
+  {
+    "id": "09-17",
+    "name": "Upside capture ratio"
+  },
+  {
+    "id": "09-18",
+    "name": "Downside capture ratio"
+  },
+  {
+    "id": "09-19",
+    "name": "Gap risk frequency"
+  },
+  {
+    "id": "09-20",
+    "name": "Liquidity-adjusted risk score"
+  },
+  {
+    "id": "10-01",
+    "name": "Earnings surprise percentage when consensus licensed"
+  },
+  {
+    "id": "10-02",
+    "name": "Earnings surprise direction"
+  },
+  {
+    "id": "10-03",
+    "name": "Corporate action materiality flag"
+  },
+  {
+    "id": "10-04",
+    "name": "Exchange filing event classification"
+  },
+  {
+    "id": "10-05",
+    "name": "Material announcement sentiment score"
+  },
+  {
+    "id": "10-06",
+    "name": "Announcement sentiment change"
+  },
+  {
+    "id": "10-07",
+    "name": "News sentiment 7-day when licensed"
+  },
+  {
+    "id": "10-08",
+    "name": "News sentiment 30-day when licensed"
+  },
+  {
+    "id": "10-09",
+    "name": "Management guidance change when disclosed"
+  },
+  {
+    "id": "10-10",
+    "name": "Material litigation or enforcement event flag"
+  }
+]

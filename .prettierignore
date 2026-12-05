@@ -1,0 +1,5 @@
+node_modules
+.next
+pnpm-lock.yaml
+evidence
+packages/metric-registry/catalog.json

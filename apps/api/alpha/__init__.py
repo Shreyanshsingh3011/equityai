@@ -1,0 +1,1 @@
+"""EquityAI modular research service."""

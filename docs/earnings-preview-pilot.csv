@@ -1,0 +1,12 @@
+symbol,period_end,published_on,metric,basis,expected_cr,publisher,source_url,source_locator
+INFY,2024-09-30,2024-10-10,revenue_from_operations,Consolidated,41127,BOBCAPS Research,https://www.barodaetrade.com/Reports/ITServices-Q2FY25Preview10Oct24-Research.pdf#page=4,Figure 3 Q2FY25E INR million divided by ten
+HCLTECH,2024-09-30,2024-10-10,revenue_from_operations,Consolidated,28740.9,BOBCAPS Research,https://www.barodaetrade.com/Reports/ITServices-Q2FY25Preview10Oct24-Research.pdf#page=4,Figure 4 Q2FY25E INR million divided by ten
+TECHM,2024-09-30,2024-10-10,revenue_from_operations,Consolidated,13174.8,BOBCAPS Research,https://www.barodaetrade.com/Reports/ITServices-Q2FY25Preview10Oct24-Research.pdf#page=5,Figure 6 Q2FY25E INR million divided by ten
+TCS,2025-09-30,2025-10-01,revenue_from_operations,Consolidated,65297.3,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 first estimate column INR million divided by ten
+INFY,2025-09-30,2025-10-01,revenue_from_operations,Consolidated,44355.2,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 first estimate column INR million divided by ten
+HCLTECH,2025-09-30,2025-10-01,revenue_from_operations,Consolidated,31687.5,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 first estimate column INR million divided by ten
+TECHM,2025-09-30,2025-10-01,revenue_from_operations,Consolidated,13845.9,JM Financial,https://jmflresearch.com/JMnew/JMCRM/analystreports/pdf/ITServices_Preview_2QFY26_1Oct25.pdf#page=2,Exhibit 1 first estimate column INR million divided by ten
+TCS,2026-09-30,2026-09-26,revenue_from_operations,Consolidated,73110.2,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Q2FY27E INR million divided by ten
+INFY,2026-09-30,2026-09-26,revenue_from_operations,Consolidated,49050.2,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Q2FY27E INR million divided by ten
+HCLTECH,2026-09-30,2026-09-26,revenue_from_operations,Consolidated,35883.5,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Q2FY27E INR million divided by ten
+TECHM,2026-09-30,2026-09-26,revenue_from_operations,Consolidated,16079.6,JM Financial,https://jmflresearch.com/Download?DownloadType=show&ReportId=22593#page=3,Exhibit 4 Q2FY27E INR million divided by ten
