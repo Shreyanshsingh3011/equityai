@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   // Standalone tracing creates Windows junctions. Docker enables it explicitly.
   output: process.env.NEXT_STANDALONE === '1' ? 'standalone' : undefined,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: '/order-blocks', destination: '/price-zones', permanent: true },
+      {
+        source: '/stocks/:symbol/order-blocks',
+        destination: '/stocks/:symbol/price-zones',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

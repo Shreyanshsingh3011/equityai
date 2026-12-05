@@ -600,7 +600,7 @@ export function StockDetail({ symbol, showZones = false }: { symbol: string; sho
                   {zoneSnapshot && (
                     <button className="btn" aria-pressed={orderBlocksVisible}
                       onClick={() => setOrderBlocksVisible((visible) => !visible)}>
-                      {orderBlocksVisible ? 'Hide order blocks' : 'Show order blocks'}
+                      {orderBlocksVisible ? 'Hide price zones' : 'Show price zones'}
                     </button>
                   )}
                   <LineChart
