@@ -160,6 +160,17 @@ At each monthly cutoff the direction models fit only previously settled returns 
 
 Selection requires both higher three-class accuracy and higher Sell recall on development windows. The later historical report includes matched coverage, recall and precision by action, and the issuance policy's coverage against the 20% floor. It preserves the same Hold bands, holding windows and next-session adjusted close entry used in the previous replay.
 
+### Compare boosted models on sparse and staggered training dates
+
+```sh
+python -m pip install scikit-learn==1.8.0
+python scripts/replay_boosted_signals.py adjusted-ohlcv.csv --source "Reviewed stock research panel" --through 2026-12-03 --vix-csv india-vix.csv --output .private/signal-validation/boosted-signals
+```
+
+This offline replay fits shallow boosted trees on the existing non-overlapping schedule and on a five-session staggered schedule. Each holding-length block carries equal weight and each monthly fit uses outcomes that settled before that month. Test dates, price labels and the prior HOLD specialist are shared across the comparisons. A separate equal-side direction model trains on settled moves and keeps the HOLD specialist's probability for staying inside the band. The report also includes a fixed equal blend of the staggered three-class model and the HOLD specialist.
+
+The optional India VIX CSV contains `date,index_close`. That comparison adds the close, five-session change, and implied-to-realized volatility measurements to the same staggered tree fit. Features use exact observed session closes. Missing measurements remain missing. The India VIX input reflects option-implied volatility and is evaluated as an input to the model. The development selection still requires improvement in both three-class accuracy and Sell recall. The report includes a later matched historical comparison and issued-signal coverage. [NSE India VIX methodology](https://www.nseindia.com/static/products-services/indices-indiavix-index)
+
 ### Baseline-gated decision experiment
 
 `baseline-gated-decisions-v1` compares two ridge classifiers on the same inputs and penalty. One gives each outcome class equal weight and the other gives each observation equal weight. A third candidate estimates the chance of a move beyond the Hold band and then estimates the direction of that move. Both ridge classifiers require support from the move model to issue Hold. In every candidate, weak evidence can return No call. Accuracy and coverage are reported together.
