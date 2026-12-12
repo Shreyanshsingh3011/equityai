@@ -406,3 +406,38 @@ def test_unsupported_questions_never_invent_answer_or_drop_risk(
     assert result["status"] == "unsupported_question"
     assert "subject to market risk" in result["disclaimer"]
     assert result["evidence"]
+
+
+def test_earnings_expectations_respect_the_historical_chat_cutoff(authenticated):
+    question = 'Compare earnings with expectations for 2026-09-30'
+    before = send(authenticated, body(authenticated, symbol='TECHM', question=question, as_of='2026-10-15'))
+    after = send(authenticated, body(authenticated, symbol='TECHM', question=question, as_of='2026-10-16'))
+
+    assert before['status'] == 'insufficient_evidence'
+    assert before['quarterly_evidence']['quarter'] is None
+    assert before['as_of'] == '2026-10-15'
+    assert after['quarterly_evidence']['quarter']['reportedOn'] == '2026-10-15'
+    assert after['as_of'] == '2026-10-16'
+
+
+def test_previous_quarter_chat_uses_only_statements_published_by_cutoff(authenticated, monkeypatch):
+    from types import SimpleNamespace
+
+    from alpha import research_pilot
+    from alpha.data import Dataset
+
+    statements = [
+        {'period_end': quarter, 'published_at': published, 'period_type': 'quarterly', 'revenue': revenue}
+        for quarter, published, revenue in [
+            ('2026-03-31', '2026-04-15T10:00:00+00:00', 100),
+            ('2026-06-30', '2026-07-15T10:00:00+00:00', 120),
+            ('2026-09-30', '2026-10-15T10:00:00+00:00', 140),
+        ]
+    ]
+    source = Dataset({'symbol': 'TCS'}, [], statements, [])
+
+    monkeypatch.setattr(research_pilot, 'market', SimpleNamespace(datasets=lambda version: [source]))
+    result = send(authenticated, body(authenticated, question='Compare with the previous quarter', as_of='2026-10-01'))
+
+    assert '2026-03-31 to 2026-06-30' in ' '.join(result['answer'])
+    assert '2026-09-30' not in ' '.join(result['answer'])

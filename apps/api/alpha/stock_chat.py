@@ -138,7 +138,7 @@ def seal_receipt(receipt):
 
 
 def explain_quarterly(body, version):
-    evidence, lines = quarterly_answer(body.symbol, body.question)
+    evidence, lines = quarterly_answer(body.symbol, body.question, as_of=body.as_of)
     return seal_receipt({
         "symbol": body.symbol,
         "question": body.question,
@@ -287,7 +287,7 @@ def explain(body, version, cutoff):
     elif lens == "quarter_comparison":
         from .research_pilot import quarter_comparison
 
-        comparison = quarter_comparison(body.symbol, version)
+        comparison = quarter_comparison(body.symbol, version, cutoff=cutoff)
         if comparison["status"] == "insufficient_evidence":
             lines.append(comparison["reason"])
         else:

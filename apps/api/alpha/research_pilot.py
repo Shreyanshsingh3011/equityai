@@ -67,13 +67,13 @@ def source_guard(request, current_user):
     return current
 
 
-def dataset(symbol, version):
+def dataset(symbol, version, *, cutoff=None):
     value = next(
         (d for d in market.datasets(version) if d.instrument["symbol"] == symbol), None
     )
     if value is None:
         raise HTTPException(404, "Company not found in this source")
-    return value.as_of(current_cutoff())
+    return value.as_of(cutoff if cutoff is not None else current_cutoff())
 
 
 def read_brief(symbol, current):
@@ -129,8 +129,8 @@ def read_brief(symbol, current):
     }
 
 
-def quarter_comparison(symbol, version):
-    value = dataset(symbol, version)
+def quarter_comparison(symbol, version, *, cutoff=None):
+    value = dataset(symbol, version, cutoff=cutoff)
     rows = sorted(value.financials, key=lambda r: r["period_end"])
     if (
         len(rows) < 2
