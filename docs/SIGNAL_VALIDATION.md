@@ -667,4 +667,49 @@ The original development comparison favored standalone peers at both horizons. T
 
 On the same 29 strict long calls, the overlay and blend each tied the original 22 correct, and standalone peers got 21. Applying the original strict policy to the next 100 produced 32/50 at 9.82% coverage. The bridge result was 49/124 at 11.09% coverage. Neither replicated the main hit rate. Historical coverage uses only the archived cases with known outcomes. Keep the forward trial unchanged. The next useful comparison is a separately frozen 20-session reranking test with identical daily budgets, eligibility recorded before outcomes and paired results grouped by date.
 
+### Add institutional flow and individual equity derivatives
+
+This historical experiment keeps the same 20- and 63-session absolute Buy, Sell and Hold outcomes. A call qualifies as a historical result above target only when more than 90% of the issued calls are correct and at least 20% of the matched opportunities are covered. The check uses counts before rounding. A historical pass alone cannot verify the forward target. The rankings are uncalibrated scores and cannot be used as 90% probabilities.
+
+**Sources and timing**
+
+- The [NSE derivatives archive](https://www.nseindia.com/all-reports-derivatives) supplies a previous-session equity derivatives report for each requested issue date. [The manifest](positioning-inputs.csv) records the dates, URLs and checksums. Save each ZIP as `YYYY-MM-DD.zip`. The parser verifies trade dates, reads both legacy and UDiFF files, and excludes expiring and expired contracts.
+- FII Markets compiled [NSE participant open interest](https://fii.markets/data/oi.json), [NSDL equity flows](https://fii.markets/data/daily.json) and [NSE domestic institutional cash activity](https://fii.markets/data/fiidii.json). Save the three JSON files under their original names. The daily foreign series uses report dates. The DII series covers the NSE categories in the compiler's daily file, available from January 2023. Its trade dates receive two extra sessions of lag. An unavailable DII history contributes a zero feature before centering. Both other series stop at the previous exchange session. The source snapshot can reflect retrospective revisions, and the historical data cannot certify exact publication times.
+- Use the same 2013–2026 TejHQ adjusted EQ partitions and five probability archives as in the peer-ranking test. The historical denominator contains archived forecasts with observed returns. The recent cohorts share dates. The earlier periods are retrospective stress tests.
+
+**Model and controls**
+
+Every fifth exchange session the market model measures the realized class mix for up to 350 stocks chosen by trailing 20-session median turnover. It fits a joint ridge regression on foreign and domestic flows plus futures and index option positioning. Cash and participant variants apply their respective coefficient groups from this joint fit. The stock model uses within-date deviations across eligible F&O names. It controls for volatility and two return horizons while applying only derivatives terms. Those include put versus call open interest, volume and changes, futures positioning and term structure, and the price of a traded near-the-money call and put pair relative to its futures price. This last feature is a premium measure. It does not estimate implied volatility.
+
+Each monthly refit uses up to five years of observations with exits strictly before that month. The minimum histories are 60 market and 12 stock-report dates. Missing evidence leaves the associated adjustment at zero. The combined model adds the three contributions and caps the change in each class score at 0.15 before normalization. The ranking-only version retains the original action. Each model receives the prior selector's daily call counts under the cumulative 20% floor. The report also includes the top fifth each date, all forecasts and the unchanged strict subset. Each model's retained names are scored against the original selector and three simple controls on those same names.
+
+```sh
+python scripts/build_positioning_inputs.py bhav stock.json
+python scripts/replay_positioning.py --nse nse-adjusted --inputs flows --stock stock.json \
+  --primary tejhq-top-50.csv tejhq-blended --secondary prices_sample.csv pit-blended \
+  --earlier prices_sample.csv pit-earlier --bridge prices_sample.csv pit-bridge \
+  --next100 next100.csv next100-replay --output positioning.json
+```
+
+**Historical results**
+
+The builder reproduced 41,073 stock-date feature records from 220 reports in 2016–2026. Eleven earlier reports requested for 2015 were unavailable. The earliest stock model therefore starts with less training history and falls back to the original scores until its minimum is met. On the primary panel, stock adjustments were available on 918/960 short and 261/273 long calls. The aggregate series covered all primary forecasts. The [complete results](positioning-results.csv) include every experimental variant and same-subset comparator.
+
+The main development period favored stock derivatives alone at 20 sessions and the combined model at 63 sessions, with ties broken by the listed model order. The latter tied the ranking-only variant in development. The following comparison uses the previous cumulative floor's daily counts.
+
+| Sample | 20-session selector | 20-session stock | 63-session selector | 63-session combined |
+| --- | ---: | ---: | ---: | ---: |
+| Primary | 103/206 | 104/206 | 30/55 | 30/55 |
+| Secondary | 126/267 | 125/267 | 32/63 | 34/63 |
+| Next 100 | 190/357 | 188/357 | 47/102 | 51/102 |
+| 2019–2022 | 412/764 | 415/764 | 146/289 | 144/289 |
+| 2016–2018 | 282/703 | 279/703 | 64/168 | 66/168 |
+
+In the next 100, the 63-session combined model correctly classified four more calls across six dates. The existing selector also got 51/102 when restricted to those new names, so selection accounted for the net gain. On all primary stocks, the development choices scored 436/960 (45.42%) and 119/273 (43.59%), versus 435/960 and 124/273. Every variant tied at 22/29 on the original strict 63-session subset, which covered only 10.62%.
+
+A follow-up fixed the earlier peer actions (20-session reranking and 63-session blend) and added the stock derivatives adjustment for that action to its ranking score. This exploratory test stayed out of development selection. At the prior floor, the main 20-session result rose from 107/206 to 109/206 (51.94% to 52.91%), and the secondary result from 127/267 to 129/267. The main interval for mean improvement by date, resampling two adjacent dates at a time, was −3.72 to +4.05 percentage points. The next 100 fell from 188/357 to 180/357, and the primary daily top fifth fell from 101/197 to 98/197. The main 63-session floor result remained 31/55 (56.36%).
+
+No method cleared 90% accuracy with at least 20% coverage. The historical tests do not justify changing the production policy or the locked paper trial.
+
+
 Investments in securities are subject to market risk.
