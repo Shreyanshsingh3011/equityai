@@ -602,4 +602,30 @@ The 20-session delivery-only follow-up scored 45.21%, 41.26% and 40.87%. The glo
 
 A separate primary replay using the refreshed adjusted archive through 11 December 2026 and `--settled-after 2026-12-03` added 45 settled 20-session calls on the 9 November issue date. The selector, delivery and global market arms, Always Buy and trailing momentum each got 21 of 45 (46.67%) right. The refreshed slice had no additional settled 63-session calls. This remains a historical replay.
 
+### Test selective calls with a cumulative coverage floor
+
+This replay holds the selector's Buy, Sell and Hold decisions fixed and changes which calls are issued. It compares ranking by the selector's raw confidence, learned correctness, expected improvement over the two simple comparators, and learned correctness with dated filing inputs. Monthly fits use only outcomes settled before the fit month. The filing variant shrinks estimates trained on a small issuer sample toward the broader fit. The [Finance-broski filing sample](https://github.com/Finance-broski/pit-data-sample/tree/2bfc0364ebc0f1323bb3fff19174535aac3cc4c2/sample_data) and reviewed issuer filings supplied evidence for 118 of the 960 main 20-session calls and 33 of the 273 main 63-session calls. The older stress test had no comparable filing inputs.
+
+```sh
+python scripts/replay_selective_reliability.py \
+  --primary tejhq-top-50.csv tejhq-blended \
+  --secondary prices_sample.csv pit-blended --earlier prices_sample.csv pit-earlier \
+  --filings fundamentals_sample.csv --verified-filings docs/verified-earnings-pilot.csv \
+  --output selective-reliability.json
+```
+
+Compare budgets of 20%, 35% and 50% per date on the matched historical cohort. The causal threshold uses the equally weighted score distributions of up to 12 previous forecast dates. The observed outcomes of those score distributions do not select the threshold. The cumulative-floor follow-up permits higher coverage on dates with stronger scores and issues enough of the highest-ranked current calls to reach 20% coverage to date. The cap for a single issue date is half its cohort, rounded up to a whole call. Always Buy and momentum are measured on the exact same retained calls. The cohort already excludes historical calls lacking realized endpoints. Issuance coverage in a forward trial should use all eligible original forecasts before any outcomes are known. This is an application of the [accuracy–coverage trade-off](https://www.jmlr.org/papers/v11/el-yaniv10a.html).
+
+| Replay with cumulative floor, raw-confidence ranking | Horizon | Retained / eligible | Issue dates | Selector | Strongest same-call baseline | Lift |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Main recent sample | 20 sessions | 206 / 960 (21.46%) | 20 | 50.00% | 48.06% | +1.94 pp |
+| Second recent sample | 20 sessions | 267 / 1,253 (21.31%) | 15 | 47.19% | 45.32% | +1.87 pp |
+| Main recent sample | 63 sessions | 55 / 273 (20.15%) | 5 | 54.55% | 49.09% | +5.46 pp |
+| Second recent sample | 63 sessions | 63 / 311 (20.26%) | 4 | 50.79% | 39.68% | +11.11 pp |
+| 2016–2018 stress test | 63 sessions | 168 / 838 (20.05%) | 9 | 38.10% | 44.64% | −6.54 pp |
+
+The stricter learned correctness threshold reached 75.86% on the main 63-session sample, with 29 calls, four issue dates and 10.62% coverage. The cumulative floor increased coverage to 20.15% and lowered accuracy to 54.55%. Its second recent 63-session result under learned correctness was 52.38% at 20.26% coverage. The earlier panel underperformed the strongest baseline, and raw confidence also underperformed on both recent development samples. The periods in the two recent archives overlap. The tests do not establish a robust cross-period improvement or support changing the original forward paper model.
+
+The primary quote refresh to 11 December 2026 and the separate `--settled-after 2026-12-03` readout added one 20-session issue date with 45 calls. On the 23 calls retained by the raw-confidence floor, the selector, Always Buy and momentum all got 10 correct. There were zero new settled 63-session calls. The coverage floor is preserved across the full issue sequence and the refreshed slice reports only its own observed coverage.
+
 Investments in securities are subject to market risk.
