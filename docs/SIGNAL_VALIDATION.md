@@ -571,4 +571,35 @@ For each new issue, confirm the latest completed NSE session and use a single pi
 
 The locked selector uses the December training snapshot. The A/B score counts independent, non-overlapping windows for each arm and reports accuracy and class precision and recall. The first release milestone needs at least three percentage points of observed lift over the strongest paired comparator and a positive lower lift bound across the registered comparisons. The separate high-confidence track continues to use the locked 90% probability threshold and 20% coverage floor. Settle outcomes against independently confirmed exchange sessions and keep missing endpoints and pending calls visible.
 
+### Test lagged delivery and global market inputs
+
+The delivery replay uses 410,262 valid stock-session observations from the [TejHQ NSE delivery archive at `83542cb`](https://huggingface.co/datasets/tejhq/indian-markets/tree/83542cb1645916952cc371ce3f677394c3f7fcff/delivery/nse). It joins by NSE EQ symbol and exchange date, omits conflicting records, and uses the observed fraction of traded volume marked for delivery. Delivery records on the issue date are excluded so the replay does not assume they were published before the existing forecast deadline. The lagged delivery features measure the stock's normal delivery fraction, recent deviations and their association with past price moves. Delivery fraction does not identify which side initiated the trade. [Exchange delivery data fields](https://github.com/tejhq/tej-bazaar#7-delivery-deliverynse-deliverybse)
+
+The global market replay uses [USD/INR and crude closes](https://huggingface.co/datasets/vishnun0027/indian-market-historical-ohlcv/tree/8ad0c0fd8f2847812be969817b295883631dbd94) and the [Nasdaq Composite daily close](https://fred.stlouisfed.org/series/NASDAQCOM), each observed strictly before the forecast date. It tests five- and 20-session changes plus stock-specific sensitivities estimated from trailing 126-session returns relative to the sample market. Missing and nonpositive source levels remain unavailable for log returns. The [NSE spillover paper](https://nsearchives.nseindia.com/content/research/Paper39.pdf) motivates the lag, and its outcome was an overnight index return. The EquityAI replay tests 20- and 63-session stock calls.
+
+Both experiments preserve the original selector's issue, entry and exit dates and outcome bands. Monthly fits separate Hold probability from Sell probability conditional on a move. Each comparison trains with settled outcomes on identical cases, with a price-only recalibration alongside the added data. A later, narrower diagnostic applies just the extra input's coefficients to the selector. The models fall back to the selector when training or input coverage fails. Candidate selection uses the primary development slice. The narrow follow-up arms are reported for research and did not enter that selection.
+
+```sh
+python scripts/replay_delivery_calibration.py --delivery nse-delivery \
+  --primary tejhq-top-50.csv tejhq-blended --secondary prices_sample.csv pit-blended \
+  --earlier prices_sample.csv pit-earlier --output delivery-calibration.json
+
+python scripts/replay_macro_calibration.py --usdinr USDINR.parquet --crude CRUDE_OIL.parquet \
+  --nasdaq nasdaqcom.csv --primary tejhq-top-50.csv tejhq-blended \
+  --secondary prices_sample.csv pit-blended --earlier prices_sample.csv pit-earlier \
+  --output macro-calibration.json
+```
+
+Use annual delivery partitions from 2013–2026 and the previously documented price replays. Export Nasdaq observations between 1 January 2012 and 3 December 2026. Record each input hash. For an additional quote refresh, regenerate the corresponding price replay and pass `--settled-after YYYY-MM-DD` to report a separate slice without changing the model's development window.
+
+| Panel, 20 sessions | Calls | Selector | Price-only recalibration | Delivery recalibration | Global market recalibration |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Main 2025–2026 | 960 | 45.31% | 44.38% | 44.27% | 45.31% |
+| Second 2025–2026 | 1,253 | 41.26% | 39.27% | 39.35% | 38.87% |
+| 2016–2018 | 3,176 | 40.68% | 40.90% | 40.96% | 41.94% |
+
+The 20-session delivery-only follow-up scored 45.21%, 41.26% and 40.87%. The global-data-only direction adjustment lowered the main Brier score from 0.6416 to 0.6372 while lowering decision accuracy to 44.90%. The older global market result trailed Always Buy at 43.42%. In the 63-session main sample, the full delivery and global recalibrations scored 40.29% and 39.93% against 45.42% for the selector. The predeclared fit minimum prevented application on all 838 earlier 63-session calls. These samples overlap or reuse previously researched time periods. The frozen paper comparison retains its existing rules.
+
+A separate primary replay using the refreshed adjusted archive through 11 December 2026 and `--settled-after 2026-12-03` added 45 settled 20-session calls on the 9 November issue date. The selector, delivery and global market arms, Always Buy and trailing momentum each got 21 of 45 (46.67%) right. The refreshed slice had no additional settled 63-session calls. This remains a historical replay.
+
 Investments in securities are subject to market risk.
