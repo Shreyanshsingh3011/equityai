@@ -33,6 +33,8 @@ TRAINING_STRIDE = 5
 MODELS = ('selector', 'pooled_distribution', 'regime_distribution', 'regime_blend')
 EXCHANGE_MODELS = ('exchange_blend', 'exchange_hold', 'exchange_direction')
 COMPARATORS = ('always_buy', 'momentum')
+SELECTIVE_MODELS = ('selector', 'regime_blend')
+SELECTIVE_COVERAGE = .20
 
 
 @dataclass(frozen=True)
@@ -221,6 +223,29 @@ def paired_lift(rows, candidate, band_pct):
             'exploratory_date_block_interval_pp': interval}
 
 
+def selective_comparison(rows, band_pct):
+    """Score a fixed per-date call budget and compare baselines on those exact calls."""
+    by_date = {}
+    for case, predictions in rows:
+        by_date.setdefault(case.issued_on, []).append((case, predictions))
+    result = {}
+    for model in SELECTIVE_MODELS:
+        retained = []
+        for daily in by_date.values():
+            ranked = sorted(daily, key=lambda row: (-float(row[1][model].max()), row[0].symbol))
+            retained.extend(ranked[:max(1, round(len(daily) * SELECTIVE_COVERAGE))])
+        n = len(retained)
+        result[model] = {
+            'retained_calls': n,
+            'eligible_calls': len(rows),
+            'coverage_pct': 100 * n / len(rows) if rows else None,
+            'on_same_calls': {name: score(retained, name, band_pct, len(rows))
+                              for name in dict.fromkeys((model, 'selector', *COMPARATORS))},
+            'paired_lift_over_selector': paired_lift(retained, model, band_pct),
+        }
+    return result
+
+
 def compare_panel(prices, baseline, exchange, locked=None, *, final_from=FINAL_FROM):
     metadata, histories = read_panel(prices, baseline)
     sessions = sorted({day for series in histories.values() for day in series})
@@ -257,6 +282,9 @@ def compare_panel(prices, baseline, exchange, locked=None, *, final_from=FINAL_F
             'development': dev_scores, 'final': {name: score(final, name, band_pct, len(final))
                                                 for name in (*models, *COMPARATORS)},
             'paired_lift_over_selector': {name: paired_lift(final, name, band_pct) for name in models}, 'folds': folds,
+            'fixed_coverage': {'target_pct_per_issue_date': 100 * SELECTIVE_COVERAGE,
+                               'development': selective_comparison(development, band_pct),
+                               'final': selective_comparison(final, band_pct)},
         }
     return report, selected
 

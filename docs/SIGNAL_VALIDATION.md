@@ -500,4 +500,14 @@ On the two recent 20-session panels, the exchange Hold adjustment made two addit
 
 Selecting by primary-development accuracy weighted equally by issue date chose the regime distribution at 20 sessions and the exchange direction adjustment at 63 sessions. Both underperformed the selector on the two later panels. The earlier slice is a stress test from a previously researched archive. No new model reached 90% probability on a scored final call. There is insufficient evidence to promote a challenger into published forecasts.
 
+The fixed-coverage audit retains about 20% of calls on each issue date, ranked by the model’s highest class probability. It scores the selector, Always Buy, and same-horizon momentum on the exact calls retained by the blend. The selector also receives the same call budget using its own ranking. Coverage uses matched historical calls with realized outcomes. The retained score is a historical hit rate, and the 20% budget is distinct from a probability cutoff.
+
+| 63-session sample | Retained calls / dates | Blend on its retained calls | Selector on those same calls | Always Buy on those same calls |
+| --- | ---: | ---: | ---: | ---: |
+| TejHQ, 2025–2026 | 54 / 6 | 55.56% | 53.70% | 40.74% |
+| Finance-broski, 2025–2026 | 62 / 4 | 59.68% | 59.68% | 37.10% |
+| Finance-broski, 2016–2018 | 167 / 9 | 39.52% | 37.72% | 46.11% |
+
+On the blend’s retained 63-session calls, changing the action produced one additional correct call on TejHQ and zero on recent Finance-broski. The earlier results fell below Always Buy and momentum. For 20 sessions, giving each model its own call ranking produced 44.44% versus 48.15% for the selector on TejHQ and 42.80% versus 43.60% on the recent Finance-broski panel. These retrospective results support measuring ranking and action separately in a forward test.
+
 Investments in securities are subject to market risk.
