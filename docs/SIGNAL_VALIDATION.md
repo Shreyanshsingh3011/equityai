@@ -510,4 +510,33 @@ The fixed-coverage audit retains about 20% of calls on each issue date, ranked b
 
 On the blend’s retained 63-session calls, changing the action produced one additional correct call on TejHQ and zero on recent Finance-broski. The earlier results fell below Always Buy and momentum. For 20 sessions, giving each model its own call ranking produced 44.44% versus 48.15% for the selector on TejHQ and 42.80% versus 43.60% on the recent Finance-broski panel. These retrospective results support measuring ranking and action separately in a forward test.
 
+### Train on a broader NSE liquidity cohort
+
+This replay tests whether a wider pool can learn Sell and Hold patterns missed by the selector. Every tenth NSE session, it ranks names with 63 consecutive observed daily prices by their trailing 20-session median traded value and takes up to 350 stocks. It builds a price-only forecast and an otherwise identical forecast with turnover rank, turnover change, illiquidity, and a liquidity–momentum interaction. The feature design draws on research on [stock return predictors](https://www.nber.org/papers/w25398) and [liquidity and momentum in Indian equities](https://doi.org/10.1016/j.pacfin.2023.102193). The training cohort and its features use only observations through the decision date.
+
+Each quarterly fit uses the prior four years and only trains on outcomes that settled strictly before the quarter. Training weights reduce the influence of overlapping holding windows. The comparison keeps the original 20- and 63-session issue dates, next-session adjusted close entry, absolute Hold bands and outcome archive for each panel. The cohort blend learns separate weights for Hold and Sell given a move using earlier matched predictions. The market-relative variants remove the broad model’s average probability for the date before adding its stock-level odds to the selector. That daily average uses the liquidity-ranked universe visible on the date, including names whose future outcomes are unavailable.
+
+```sh
+python -m pip install duckdb scikit-learn==1.8.0
+python scripts/replay_liquidity_pool.py --nse-partitions nse-adjusted \
+  --primary tejhq-top-50.csv tejhq-blended \
+  --secondary prices_sample.csv pit-blended \
+  --earlier prices_sample.csv pit-earlier --output liquidity-pool.json
+```
+
+Use the 2013–2026 NSE adjusted Parquet files from [TejHQ revision `6a1e7a4`](https://huggingface.co/datasets/tejhq/indian-markets/tree/6a1e7a4/prices_adjusted) and the same original probability archives as the volatility-scaled replay. Each fit had up to 34,126 settled rows. Forecasts matched all final evaluation calls in all three panels. The report records the input hashes, the cutoff and training counts for each fit, the paired change in correct calls, recall for each action, and balanced accuracy. Balanced accuracy is the mean of the Buy, Sell and Hold recall rates.
+
+| Historical panel | Horizon | Calls | Selector | Broader price-only | Primary-development choice |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TejHQ, 2025–2026 | 20 sessions | 960 | 45.31% | 43.12% | 44.69% |
+| Finance-broski, 2025–2026 | 20 sessions | 1,253 | 41.26% | 33.60% | 41.66% |
+| Finance-broski, 2016–2018 | 20 sessions | 3,176 | 40.68% | 46.38% | 42.00% |
+| TejHQ, 2025–2026 | 63 sessions | 273 | 45.42% | 40.66% | 38.10% |
+| Finance-broski, 2025–2026 | 63 sessions | 311 | 45.02% | 48.87% | 50.48% |
+| Finance-broski, 2016–2018 | 63 sessions | 838 | 30.55% | 36.99% | 29.83% |
+
+On the main 20-session panel, the broader price-only classifier caught 149 of 315 Sell outcomes versus 43 for the selector. Sell recall increased from 13.65% to 47.30%, while Sell precision fell from 38.74% to 36.43%. Balanced accuracy increased from 35.16% to 36.66%. Overall accuracy fell by 21 correct calls. The older price-only result beat Always Buy at 43.42%, but the exploratory date-block interval for its lift over the selector spans zero. Adding liquidity did not improve 20-session accuracy on either recent panel.
+
+Primary development favored the market-relative pool for 20 sessions and the equal-weight liquidity blend for 63 sessions. The 20-session pool gained five correct calls on the recent secondary sample and 42 on the earlier sample, but lost six on the recent primary sample. The 63-session blend gained 17 correct calls on the recent secondary sample and lost 20 on the recent primary sample. The recent samples overlap in time and the price forecasts use the same broad NSE features. These are retrospective comparisons with continued evaluation on previously researched periods. No challenger reached the 90% probability tier on a recent final call, and the evidence is insufficient to replace the published decision policy.
+
 Investments in securities are subject to market risk.
