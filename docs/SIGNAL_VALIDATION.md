@@ -470,4 +470,34 @@ The selector starts with the existing two-stage model at 20 sessions and the exi
 
 Switches occurred on three dates in each comparison with a positive gain. The primary 20-session model improved on two of those dates and tied on the third. The primary 63-session model improved on two and worsened on one. The secondary 20-session model improved on one, worsened on one and tied on one. The secondary 63-session market-and-stock split from the staggered replay still had the higher historical score of 47.91%. No selector forecast reached 90% probability. The overlapping archives and small number of changed dates make this preliminary evidence. The replay saves the feature order and coefficients for the latest monthly fit, the paired calls, and date-level switch counts. This experiment runs in private research. The prospective score continues to come from the separately frozen paper trial.
 
+### Replay volatility-scaled historical analogues
+
+The experiment estimates Buy, Sell, and Hold probabilities from the distribution of settled historical returns. It scales each return using volatility measured at the original issue date and converts it back using the forecast stock's current volatility. The volatility estimate pools 5-, 20-, and 63-session daily returns. The regime model weights historical cases by broad market trend and risk, stock relative momentum, and volatility rank. The exchange version also uses NSE participation, cross-sectional dispersion, and India VIX from the forecast session. The Hold adjustment averages the estimated and selector Hold probabilities and preserves the selector's relative Buy and Sell odds.
+
+The feature choices draw on research into [momentum, liquidity, and volatility](https://www.nber.org/papers/w25398), [multi-horizon volatility](https://doi.org/10.1093/jjfinec/nbp001), and [forecast combinations](https://doi.org/10.1093/rfs/hhp063). Those studies measure different outcomes. The three-way labels and results below belong to this replay.
+
+Use `replay_market_accuracy.py --probability-only` to generate the original probability archives with the same adjusted-price files and source cutoffs. The primary and secondary archives use the default chronology and end on 3 December 2026 and 10 June 2026 respectively. The earlier Finance-broski archive uses `--history-from 2012-01-01 --train-from 2013-02-01 --holdout-from 2015-01-01 --through 2018-12-31`. The primary input uses [TejHQ revision `6a1e7a4`](https://huggingface.co/datasets/tejhq/indian-markets/tree/6a1e7a4/prices_adjusted) and the previously defined 50-stock cohort. The secondary and earlier samples use [`prices_sample.csv` from Finance-broski revision `2bfc036`](https://github.com/Finance-broski/pit-data-sample/tree/2bfc0364ebc0f1323bb3fff19174535aac3cc4c2). Generate breadth with `build_market_breadth.py` using the 2013–2026 NSE partitions at the same TejHQ revision. Export `date` and `close` from the [pinned India VIX series](https://huggingface.co/datasets/vishnun0027/indian-market-historical-ohlcv/blob/8ad0c0fd8f2847812be969817b295883631dbd94/indices/INDIA_VIX.parquet) as `date,index_close`.
+
+```sh
+python scripts/replay_regime_analogues.py tejhq-top-50.csv tejhq-blended \
+  --secondary-prices prices_sample.csv --secondary-baseline pit-blended \
+  --earlier-prices prices_sample.csv --earlier-baseline pit-earlier \
+  --breadth nse-breadth.csv --vix india-vix.csv --output analogue-research.json
+```
+
+The replay trains on five-session-spaced issue dates from the preceding four years. Each monthly fit uses returns that settled strictly before that month and shares weight across overlapping cases in each holding-length block. Predictions use the original issue dates, next-session adjusted close entry, and Hold bands. The report records input hashes, coverage, paired changes in correct calls, Brier scores and exploratory intervals that resample groups of adjacent issue dates. The intervals are descriptive because there are few issue dates, particularly for the 63-session horizon.
+
+| Historical panel | Horizon | Matched calls / dates | Stock selector | Exchange Hold adjustment | Primary-development selection | Always Buy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| TejHQ, 2025–2026 | 20 sessions | 960 / 21 | 45.31% | 45.52% | 44.17% | 44.69% |
+| TejHQ, 2025–2026 | 63 sessions | 273 / 6 | 45.42% | 43.96% | 41.39% | 37.73% |
+| Finance-broski, 2025–2026 | 20 sessions | 1,253 / 16 | 41.26% | 41.42% | 40.46% | 39.27% |
+| Finance-broski, 2025–2026 | 63 sessions | 311 / 4 | 45.02% | 46.30% | 44.37% | 37.94% |
+| Finance-broski, 2016–2018 | 20 sessions | 3,176 / 34 | 40.68% | 40.65% | 42.82% | 43.42% |
+| Finance-broski, 2016–2018 | 63 sessions | 838 / 9 | 30.55% | 30.07% | 35.44% | 42.36% |
+
+On the two recent 20-session panels, the exchange Hold adjustment made two additional correct calls per panel and lowered Brier scores from 0.6416 to 0.6406 and from 0.6404 to 0.6361. The periods overlap. The adjustment made one fewer correct 20-session call on the earlier panel, and 63-session results varied across panels. The existing fixed Hold decision was rerun as a reference. It measured 45.21% and 44.32% on the primary 20- and 63-session panels, and 41.66% and 50.80% on the secondary panels.
+
+Selecting by primary-development accuracy weighted equally by issue date chose the regime distribution at 20 sessions and the exchange direction adjustment at 63 sessions. Both underperformed the selector on the two later panels. The earlier slice is a stress test from a previously researched archive. No new model reached 90% probability on a scored final call. There is insufficient evidence to promote a challenger into published forecasts.
+
 Investments in securities are subject to market risk.
