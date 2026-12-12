@@ -539,4 +539,36 @@ On the main 20-session panel, the broader price-only classifier caught 149 of 31
 
 Primary development favored the market-relative pool for 20 sessions and the equal-weight liquidity blend for 63 sessions. The 20-session pool gained five correct calls on the recent secondary sample and 42 on the earlier sample, but lost six on the recent primary sample. The 63-session blend gained 17 correct calls on the recent secondary sample and lost 20 on the recent primary sample. The recent samples overlap in time and the price forecasts use the same broad NSE features. These are retrospective comparisons with continued evaluation on previously researched periods. No challenger reached the 90% probability tier on a recent final call, and the evidence is insufficient to replace the published decision policy.
 
+### Test dated earnings events against the stock selector
+
+The expanded manifests record 31 original filings, 25 pre-release revenue estimates, 16 comparable owners' profit estimates, and three constant-currency revenue guidance revisions. The added estimates come from dated [Mirae Asset Sharekhan previews](https://www.sharekhan.com/MediaGalary/Equity/Q4FY25_Results_Preview-Apr09_2025.pdf), the [June 2025 IDBI Capital preview](https://idbicapital.com/InstitutionReports/Uploads/Q1FY26_Earning_Preview_09072025.pdf), and the [December 2025 Sharekhan preview](https://www.sharekhan.com/MediaGalary/docs/Q3FY2026_IT_Preview-Jan06_2026-202601071001110235442.pdf). All matched rows cite their issuer's original result and the broker table. A row eligible for a forecast has a report available before the forecast session and an estimate dated before the issuer's original result. Date-only releases first enter the model on the following exchange session. The archive uses one broker per company-quarter, and additional coverage is concentrated in five IT companies. Three guidance changes are from Infosys alone. Where only rounded revenue was available in a release, the locator identifies that precision.
+
+```sh
+python scripts/replay_selector_earnings.py tejhq-top-50.csv tejhq-blended \
+  --filings docs/earnings-forward-filings.csv \
+  --revenue-previews docs/earnings-forward-revenue-previews.csv \
+  --profit-previews docs/earnings-forward-profit-previews.csv \
+  --guidance docs/earnings-forward-guidance.csv --output selector-earnings
+```
+
+Repeat with `prices_sample.csv pit-blended` for the second panel. The replay uses the selector's archived issue dates and applies each earnings input independently for up to 20 confirmed trading sessions after release. The reaction input compares the stock and sample market from the last session before publication to the first session after publication. Each arm is scored against the selector, Always Buy, and momentum on the same calls. Error slices use trailing market direction, trailing traded-value terciles, the manually classified IT and bank cohorts, and proximity to a reviewed earnings release. The sector and filing slices cover only reviewed names and releases. The 20-session selector accuracy ranged from 43.11% in mixed markets to 46.41% in rising markets. It scored 50.77% in the lower traded-value tercile and 41.08% in the upper tercile. Both terciles are within this historically liquid cohort.
+
+| 20-session input | TejHQ selector → challenger | Finance-broski selector → challenger |
+| --- | ---: | ---: |
+| Revenue surprise | 9/16 → 8/16 | 6/14 → 6/14 |
+| Owners' profit surprise | 7/10 → 7/10 | 5/9 → 6/9 |
+| Market-relative first reaction | 10/19 → 8/19 | 7/16 → 7/16 |
+| Guidance midpoint revision | 1/3 → 1/3 | 1/3 → 1/3 |
+| Revenue and profit together | 7/10 → 6/10 | 5/9 → 6/9 |
+
+No reviewed event fell inside the 20-session freshness window on the archived 63-session decision dates. In the separate event-date replay, the primary 20-session combined test tied at 7/16 and the 63-session test tied at 5/13 against the original price-and-volume blend. The existing separate Hold decision scored 45.21% across the 960 primary 20-session calls, compared with 45.31% for the selector on those same calls. Hold recall increased from 0.93% to 6.02%. Both earnings archives overlap in time. The samples provide no consistent reason to promote an earnings adjustment or a different Hold model.
+
+### Run the frozen earnings paper trial
+
+The first baseline paper batch was registered on December 12, 2026, against NSE adjusted prices through December 11. The baseline and frozen selector each generated 45 private forecasts per horizon. The first issue had zero fresh reviewed earnings signals and zero forecasts at the baseline's 90% issue threshold. The forecast outcomes have yet to settle.
+
+For each new issue, confirm the latest completed NSE session and use a single pinned TejHQ revision for every annual adjusted partition. Run `build_paper_nse_archive.py` with `--through` set to that confirmed close. It reproduces the original 50-name selection from late-2019 traded value. Use `prospective_probability.py capture`, register it, and run `paper_signal_trial.py pair` using the exact same input file. Run `paper_earnings_trial.py capture` with that registered batch and the reviewed earnings manifests. Each immutable record saves the model probabilities, its parent hashes, the original release and preview sources, and the evidence file hashes.
+
+The locked selector uses the December training snapshot. The A/B score counts independent, non-overlapping windows for each arm and reports accuracy and class precision and recall. The first release milestone needs at least three percentage points of observed lift over the strongest paired comparator and a positive lower lift bound across the registered comparisons. The separate high-confidence track continues to use the locked 90% probability threshold and 20% coverage floor. Settle outcomes against independently confirmed exchange sessions and keep missing endpoints and pending calls visible.
+
 Investments in securities are subject to market risk.
