@@ -430,7 +430,7 @@ def test_quarter_comparison_requires_explicit_frequency(monkeypatch):
         {"period_end": "2026-03-31", "revenue": 100, "net_income": 10, "cfo": 12},
         {"period_end": "2026-06-30", "revenue": 120, "net_income": 15, "cfo": 18},
     ]
-    monkeypatch.setattr(pilot, "dataset", lambda *a: SimpleNamespace(financials=rows))
+    monkeypatch.setattr(pilot, "dataset", lambda *a, **kw: SimpleNamespace(financials=rows))
     assert pilot.quarter_comparison("TCS", "test")["status"] == "insufficient_evidence"
     for row in rows:
         row["period_type"] = "quarterly"

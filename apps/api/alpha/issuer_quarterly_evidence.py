@@ -22,8 +22,8 @@ def quarterly_catalog(symbol, as_of=None):
     return {"symbol": symbol, "asOf": cutoff.isoformat(), "quarters": quarters}
 
 
-def quarterly_answer(symbol, question):
-    catalog = quarterly_catalog(symbol)
+def quarterly_answer(symbol, question, *, as_of=None):
+    catalog = quarterly_catalog(symbol, as_of)
     selected = PERIOD_IN_QUESTION.search(question)
     quarters = catalog["quarters"]
     quarter = (
