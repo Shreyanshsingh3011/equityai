@@ -628,4 +628,43 @@ The stricter learned correctness threshold reached 75.86% on the main 63-session
 
 The primary quote refresh to 11 December 2026 and the separate `--settled-after 2026-12-03` readout added one 20-session issue date with 45 calls. On the 23 calls retained by the raw-confidence floor, the selector, Always Buy and momentum all got 10 correct. There were zero new settled 63-session calls. The coverage floor is preserved across the full issue sequence and the refreshed slice reports only its own observed coverage.
 
+### Test peer ranking at matched coverage
+
+The previous 75.86% result came from 22 correct 63-session calls out of 29. The 27 March 2025 issue alone contributed 19 correct Buy calls out of 24. That issue used the raw fallback because fewer than eight prior dates had settled before the fit month. The remaining three issue dates contributed three correct calls out of five. Always Buy got 21 of the same 29 correct.
+
+This experiment asks whether ranking each stock against liquid NSE peers can spread useful calls across dates. It draws on [volatility-adjusted six- and twelve-month momentum](https://www.niftyindices.com/indices/equity/strategy-indices/nifty200-momentum-30) and [residual momentum](https://doi.org/10.1016/j.jempfin.2011.01.003). The simplified residual removes a single equal-weight market factor. The outcomes remain absolute adjusted returns from the next close, with the existing ±2% and ±5% Hold bands.
+
+Every tenth exchange session, take up to 350 EQ names by trailing 20-session median turnover among those with 253 consecutive prices. Rank fourteen inputs against this group, including trend, market-adjusted returns, volatility, turnover and distance to a one-year high. Missing future labels drop out after membership is fixed. Fit a ridge regression on within-date differences in class indicators over the preceding five years, with equal date weights and at least 24 dates settled before the fit month. The largest fit contained 42,840 overlapping stock observations. A missing feature set leaves the selector in place.
+
+The reranker uses the adjusted score of the existing decision. The overlay can change the decision. The standalone peer model uses the training frequency as its starting point. The blend averages the peer and selector scores equally. These scores have no claim to probability calibration. The report compares all calls, the top fifth rounded up on each date, the earlier raw-confidence policy's exact daily counts, and the unchanged set retained by the strict reliability threshold.
+
+Use the three original probability archives and the 2013–2026 TejHQ partitions described above. The bridge test covers calls issued from January 2019 onward and settled before January 2023. The separate turnover cohort takes ranks 51–150 in Q4 2019. Its 100 symbols have zero overlap with the primary 50 and ten with the Finance-broski sample. The recent dates overlap and earlier observations of these stocks may appear in the training pool.
+
+```sh
+python scripts/replay_market_accuracy.py prices_sample.csv --source "Finance-broski 2bfc036 bridge" \
+  --history-from 2014-01-01 --train-from 2015-02-01 --holdout-from 2018-01-01 \
+  --through 2024-12-31 --probability-only --output pit-bridge
+python scripts/build_peer_cohort.py nse-adjusted next100.csv
+python scripts/replay_market_accuracy.py next100.csv --source "TejHQ 6a1e7a4 next 100" \
+  --through 2026-12-03 --probability-only --output next100-replay
+python scripts/replay_peer_ranking.py --nse-partitions nse-adjusted \
+  --primary tejhq-top-50.csv tejhq-blended --secondary prices_sample.csv pit-blended \
+  --earlier prices_sample.csv pit-earlier --bridge prices_sample.csv pit-bridge \
+  --next100 next100.csv next100-replay --output peer-ranking.json
+```
+
+| 20 sessions, top fifth per date | Retained / matched | Selector | Reranked | Always Buy on reranked calls | Settled frequency on reranked calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Primary 2025–2026 | 197 / 960 | 95 (48.22%) | 101 (51.27%) | 94 | 69 |
+| Secondary 2025–2026 | 259 / 1,253 | 114 (44.02%) | 114 (44.02%) | 90 | 70 |
+| Next 100, 2025–2026 | 357 / 1,781 | 165 (46.22%) | 165 (46.22%) | 144 | 126 |
+| 2019–2022 | 765 / 3,725 | 372 (48.63%) | 388 (50.72%) | 338 | 347 |
+| 2016–2018 | 646 / 3,176 | 264 (40.87%) | 286 (44.27%) | 261 | 291 |
+
+For the primary 20-session sample, nine dates improved, three worsened and nine tied. A descriptive 95% interval for mean improvement across dates, resampling pairs of adjacent dates, ranged from −1.64 to +7.20 percentage points. Keeping the previous raw-confidence floor's daily counts gave 107/206 versus 103/206 on the primary sample and 188/357 versus 190/357 on the next 100. The reranker changes only the order, so all-call primary accuracy stays at 435/960 (45.31%). The all-call blend got 442/960 (46.04%) but fell from 41.26% to 39.98% on the secondary sample.
+
+The original development comparison favored standalone peers at both horizons. That choice fell to 45.18% and 32.14% on the respective primary top-fifth tests, below the selector at 48.22% and 42.86%. The ranking and blend comparisons are exploratory. With the prior raw-confidence floor's date counts, the 63-session blend improved the primary score from 30/55 to 31/55 (56.36%) but fell from 146/289 to 143/289 over 2019–2022. The blend got 109/273 (39.93%) on all primary long calls versus 124/273 (45.42%) for the selector.
+
+On the same 29 strict long calls, the overlay and blend each tied the original 22 correct, and standalone peers got 21. Applying the original strict policy to the next 100 produced 32/50 at 9.82% coverage. The bridge result was 49/124 at 11.09% coverage. Neither replicated the main hit rate. Historical coverage uses only the archived cases with known outcomes. Keep the forward trial unchanged. The next useful comparison is a separately frozen 20-session reranking test with identical daily budgets, eligibility recorded before outcomes and paired results grouped by date.
+
 Investments in securities are subject to market risk.
