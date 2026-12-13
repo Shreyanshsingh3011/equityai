@@ -59,3 +59,5 @@ python scripts/replay_regime_specialists.py --nse nse-adjusted --sessions sessio
   --next100 next100.csv next100-replay --shifted tejhq-top-50.csv shifted \
   --output regime-specialists-results.json
 ```
+
+The [disclosed-trades comparison](DISCLOSED_TRADES.md) tests bulk and block transactions against the frequency-adjusted forecasts.
