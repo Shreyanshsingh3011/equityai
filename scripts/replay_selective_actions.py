@@ -58,7 +58,8 @@ def prepare(prices, dates, hz, source, outputs, markets):
         data = outputs[d.isoformat()]
         covered = [s for s in names if s in data]
         scores = {k: np.array([data[s][k] for s in covered]) for k in model.CANDIDATES}
-        blocks = {k: model.decisions(covered, v) for k, v in model.variants(scores, markets[d]).items()}
+        variants = model.variants(scores, markets[d]) if markets is not None else {'stock': scores['stock']}
+        blocks = {k: model.decisions(covered, v) for k, v in variants.items()}
         actual, legacy = {}, {}
         for s in names:
             bars = prices[s]

@@ -50,3 +50,5 @@ python scripts/shortlist_stock_actions.py .private/stock-actions-2026-12-03.json
 ```
 
 The last command reads a dated output of predict_stock_actions.py. Keep the input, adjusted exchange data and generated shortlist private. It does not publish signals, place orders or change the trial.
+
+The [market, sector and error follow-up](ROTATION.md) tests three adjustments at matched shortlist sizes.
