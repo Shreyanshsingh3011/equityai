@@ -1,10 +1,12 @@
-"""Build a separate historical test cohort using Q4 2019 turnover ranks 51–150."""
+"""Build a separate historical test cohort using Q4 2019 turnover ranks 51–150 or 151–250."""
 
 import argparse
 from pathlib import Path
 
 
-def build(partitions, destination):
+def build(partitions, destination, *, offset=50):
+    if offset not in (50, 150):
+        raise ValueError("Expected cohort start at rank 51 or 151")
     import duckdb
 
     files = [partitions / f'nse_{year}.parquet' for year in range(2019, 2027)]
@@ -16,8 +18,8 @@ def build(partitions, destination):
             WHERE series = 'EQ' AND date BETWEEN DATE '2019-10-01' AND DATE '2019-12-31'
                   AND turnover > 0 AND isfinite(turnover)
             GROUP BY symbol HAVING count(DISTINCT date) >= 55
-            ORDER BY median(turnover) DESC, symbol LIMIT 100 OFFSET 50
-        """)
+            ORDER BY median(turnover) DESC, symbol LIMIT 100 OFFSET ?
+        """, [offset])
         if con.execute('SELECT count(*) FROM cohort').fetchall()[0][0] != 100:
             raise ValueError('Incomplete turnover cohort')
         con.execute("""
@@ -39,5 +41,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('partitions', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--offset', type=int, choices=(50, 150), default=50)
     args = parser.parse_args()
-    build(args.partitions, args.output)
+    build(args.partitions, args.output, offset=args.offset)

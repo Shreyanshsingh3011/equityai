@@ -66,3 +66,5 @@ python scripts/replay_buy_ranking.py --nse nse-adjusted --sessions sessions.json
   --wings wings.json --offset-wings offset.json --extra07 extra07 --extra24 extra24 \
   --output buy-ranking-results.json
 ```
+
+See the [combined Buy experiment](COMBINED_BUYS.md) and the [private three-action predictor](STOCK_ACTIONS.md) for follow-up tests.
