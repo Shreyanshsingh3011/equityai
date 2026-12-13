@@ -173,7 +173,7 @@ def audit(rows, ranking, models):
     return report
 
 
-def run(args):
+def run(args, observer=None):
     files = sorted(args.nse.glob('nse_[0-9][0-9][0-9][0-9].parquet'))
     minute = json.loads(args.sessions.read_text())
     if minute['revision'] != REVISION or minute['fields'] != list(FIELDS):
@@ -250,6 +250,8 @@ def run(args):
             result['archive_sha256'] = archives[key][1][hz][2]
             results[key] = result
         report['horizons'][hz] = {'development_choice': chosen, 'development': dev, 'panels': results, 'fits': fits}
+        if observer is not None:
+            observer(hz, panels, rankings, models, panel)
         print(hz, chosen, flush=True)
     return report
 
@@ -270,13 +272,17 @@ def export(report, path):
                                          s['above_90_at_20']])
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+def replay_parser(description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     for key in CUTOFF:
         parser.add_argument('--' + key, type=Path, nargs=2, required=True)
     for key in ('nse', 'inputs', 'stock', 'extra', 'sessions', 'output'):
         parser.add_argument('--' + key, type=Path, required=True)
-    args = parser.parse_args()
+    return parser
+
+
+if __name__ == '__main__':
+    args = replay_parser().parse_args()
     report = run(args)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
     export(report, args.output.with_suffix('.csv'))

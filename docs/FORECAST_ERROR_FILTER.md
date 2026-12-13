@@ -55,3 +55,5 @@ The table includes Redecide as an exploratory comparison after model selection. 
 Restoring the prior actions on the newly selected names produced the same total correct on each of the six 63-session samples. The gain came from selection. Redecide called Buy 51 times out of 55 on the main sample. Only five dates contributed those 55 forecasts. On all 273 primary long calls, Redecide scored 110/273 (40.29%) and the earlier peer model 109/273 (39.93%). The original unmodified selector had 124/273 (45.42%). All variants remained at 22/29 (75.86%) on the original strict subset, covering 10.62%.
 
 No model cleared the joint target. Repeated examination of historical panels and the small date count limit the conclusions. The ranking-only follow-up would require current minute coverage and a separately recorded forward comparison before any use in production.
+
+The [company news follow-up](COMPANY_NEWS.md) compares changes to individual decisions and stock selection separately, then audits incorrect Buy decisions.
