@@ -1,0 +1,5 @@
+horizon,issue_dates,control,lift_pp,lower_pp,upper_pp
+swing,87,suggestion,1.46,-1.56,4.83
+swing,87,raw,0.0,-0.98,0.93
+long_term,27,suggestion,1.76,-0.46,4.27
+long_term,27,raw,0.78,-2.36,4.09

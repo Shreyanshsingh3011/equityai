@@ -36,3 +36,5 @@ The default rules were fixed before checking a further February 27, 2020 schedul
 The new suggestions trailed the earlier blend on the further dates. At 20 sessions, Buy hit 172/324, Sell 30/76 and Hold 31/152. At 63 sessions, Buy hit 113/246, Sell 1/3 and Hold 0/1. The long rule concentrated almost entirely on Buy, leaving insufficient evidence for Sell and Hold. Do not deploy based on these results. Neither the overall nor the per-class evidence supports a 90% claim.
 
 [Full results](stock-action-results.csv) include all 10 samples, both scoring modes and confusion counts. Each matrix column starts with the model action and ends with the realized action. Default rows are balanced_suggestion for swing and suggestion for long_term. For comparison, the [separate Buy-ranking study](COMBINED_BUYS.md) uses different coverage rules and additional historical inputs. Its hit rate does not describe this algorithm. Follow its reproduction steps to rebuild both evaluations.
+
+The [follow-up test of selective actions](SELECTIVE_ACTIONS.md) compares the original suggestions with shorter lists at a target above 70%.
