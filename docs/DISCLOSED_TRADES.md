@@ -48,3 +48,5 @@ python scripts/replay_disclosed_trades.py --nse nse-adjusted --sessions sessions
 ```
 
 The JSON includes per-date hits, confusion matrices, input hashes and the separate event study. In the CSV, covered means a complete archive window. With-trades and with-fund counts require a positive gross quantity after netting. Blank change counts indicate a ranking comparison. Added and removed hits describe only the swapped names.
+
+The [Buy-only follow-up](BUY_RANKING.md) tests how ranking, options activity and the number of suggestions per date affect Buy precision.
