@@ -62,3 +62,5 @@ python scripts/replay_company_news.py --nse nse-adjusted --sessions sessions.jso
 ```
 
 The detailed JSON includes dates, controls, action breakdowns and fit cutoffs. The [aggregate CSV](company-news-results.csv) includes every comparison. For the same stocks, repaired and broken count changed correctness. For reranking, added and removed hits refer to the stocks that entered and left. Blank fields are inapplicable.
+
+The [market and stock specialists experiment](REGIME_SPECIALISTS.md) tests independent class estimates and a separate group of stocks excluded from training.
